@@ -47,6 +47,9 @@ app.use("/api", require("./middleware/auth").refreshLiveUser);
 // gateway.html, from which every module/tool is launched.
 app.get("/", (req, res) => res.redirect("/gateway-login.html"));
 
+// ---------- SINGLE SIGN-ON TO MODULES ON OTHER SERVERS (SAM) ----------
+app.use(require("./routes/ssoHandoffRoutes"));
+
 // ---------- STATIC FILES ----------
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 const UPLOADS_DIR = path.join(__dirname, "uploads");
