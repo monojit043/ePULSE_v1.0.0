@@ -41,6 +41,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.getElementById('jobSelect').addEventListener('change', function () {
     if (this.value) checkRev(this.value);
+    else { revInfo = null; $('saveMode').style.display = 'none'; $('revHint').style.display = 'none'; }
+  });
+
+  document.querySelectorAll('input[name=saveMode]').forEach(function (r) {
+    r.addEventListener('change', applySaveMode);
   });
 });
 
@@ -328,18 +333,35 @@ async function loadProjects() {
 }
 
 // ── Check revision ────────────────────────────────────────────
+// A job's line list may come in several batches of files: when the job already has a
+// revision, the user chooses "add these files to it" or "new revision" (no default).
+var revInfo = null;   // check-rev answer for the selected job
 async function checkRev(jobNo) {
   var hint = $('revHint');
   hint.style.display = 'none';
+  revInfo = null;
+  $('saveMode').style.display = 'none';
+  $('saveMode').classList.remove('missing');
+  document.querySelectorAll('input[name=saveMode]').forEach(function (r) { r.checked = false; });
+  $('revInput').disabled = false;
   try {
     var res = await fetch('/api/linelist/check-rev/' + encodeURIComponent(jobNo));
     if (!res.ok) return;
     var data = await res.json();
+    if ($('jobSelect').value !== jobNo) return;      // another job was picked meanwhile
+    revInfo = data;
     if (data.exists) {
-      $('revInput').value = data.nextRev;
+      $('modeAddTitle').textContent = 'Add these files to Rev ' + data.currentRev;
+      $('modeAddSub').textContent = 'The ' + Number(data.currentLines || 0).toLocaleString() + ' lines already saved (' +
+        data.currentUploads + ' upload' + (data.currentUploads === 1 ? '' : 's') + ' of Rev ' + data.currentRev +
+        ') stay; lines in these files are added, or updated if already there.';
+      $('modeNewTitle').textContent = 'New revision (Rev ' + data.nextRev + ')';
+      $('saveMode').style.display = '';
+      $('revInput').value = '';
+      $('revInput').disabled = true;
       hint.style.display = 'flex';
       hint.className = 'norm-rev-hint';
-      hint.textContent = '⚠ Rev ' + data.currentRev + ' already exists — saving as Rev ' + data.nextRev;
+      hint.textContent = '⚠ Rev ' + data.currentRev + ' already exists — choose below how to save';
     } else {
       $('revInput').value = 0;
       hint.style.display = 'flex';
@@ -349,12 +371,44 @@ async function checkRev(jobNo) {
   } catch (e) {}
 }
 
+function selectedSaveMode() {
+  var r = document.querySelector('input[name=saveMode]:checked');
+  return r ? r.value : null;
+}
+
+function applySaveMode() {
+  if (!revInfo || !revInfo.exists) return;
+  $('saveMode').classList.remove('missing');
+  var add = selectedSaveMode() === 'add';
+  $('revInput').value = add ? revInfo.currentRev : revInfo.nextRev;
+  $('revInput').disabled = add;
+  $('revInput').min = add ? revInfo.currentRev : revInfo.nextRev;
+  $('revHint').textContent = add
+    ? '⚠ Adding to Rev ' + revInfo.currentRev
+    : '⚠ Rev ' + revInfo.currentRev + ' already exists — saving as Rev ' + $('revInput').value + ' (replaces the line list)';
+}
+
 // ── Save to PIMS ──────────────────────────────────────────────
 async function saveToPims() {
   var jobNo  = $('jobSelect').value;
   var revNo  = parseInt($('revInput').value, 10);
   if (!jobNo) { showToast('Please select a job.', 'error'); return; }
   if (!masterRows.length) { showToast('No rows to save.', 'error'); return; }
+  var mode = 'new';
+  if (revInfo && revInfo.exists) {
+    mode = selectedSaveMode();
+    if (!mode) {
+      $('saveMode').classList.add('missing');
+      showToast('Rev ' + revInfo.currentRev + ' already exists — choose: add these files to it, or a new revision.', 'error');
+      return;
+    }
+    if (mode === 'new' && !(revNo > revInfo.currentRev)) {
+      showToast('A new revision must be above Rev ' + revInfo.currentRev + '.', 'error');
+      return;
+    }
+    if (mode === 'new' && !confirm('Rev ' + revNo + ' will REPLACE the whole line list of job ' + jobNo + ' (' +
+        Number(revInfo.currentLines || 0).toLocaleString() + ' lines now) with only these files.\n\nContinue?')) return;
+  }
 
   var btn = $('btnSave');
   btn.disabled = true;
@@ -366,13 +420,17 @@ async function saveToPims() {
     var res = await fetch('/api/linelist/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jobNo: jobNo, revNo: revNo, sourceFiles: sourceFiles, rows: masterRows })
+      body: JSON.stringify({ jobNo: jobNo, revNo: revNo, mode: mode, sourceFiles: sourceFiles, rows: masterRows })
     });
     var data = await res.json();
     if (!data.ok) throw new Error(data.message || 'Save failed');
 
     $('saveCard').style.display = 'none';
-    $('successMsg').textContent = masterRows.length.toLocaleString() + ' lines saved for job ' + jobNo + ' (Rev ' + revNo + '). Upload ID: ' + data.uploadId;
+    $('successMsg').textContent = data.mode === 'add'
+      ? masterRows.length.toLocaleString() + ' lines added to job ' + jobNo + ' Rev ' + data.revNo + ' (' +
+        data.added.toLocaleString() + ' new, ' + data.updated.toLocaleString() + ' updated) — the line list now has ' +
+        data.totalLines.toLocaleString() + ' lines. Upload ID: ' + data.uploadId
+      : masterRows.length.toLocaleString() + ' lines saved for job ' + jobNo + ' (Rev ' + data.revNo + '). Upload ID: ' + data.uploadId;
     $('successCard').style.display = '';
     $('successCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     showToast('Saved ' + masterRows.length.toLocaleString() + ' lines to PIMS!', 'success');

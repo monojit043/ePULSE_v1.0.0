@@ -169,6 +169,18 @@
 }
 .norm-rev-hint.ok { color: var(--green); }
 
+/* Add to the current revision / new revision */
+.norm-save-mode { display: grid; gap: 8px; margin-bottom: 16px; }
+.norm-mode-opt {
+  display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px;
+  font-size: 13px; color: var(--text-primary);
+}
+.norm-mode-opt:has(input:checked) { border-color: var(--blue-600); background: rgba(0,123,255,.05); }
+.norm-mode-opt input { margin-top: 3px; }
+.norm-mode-opt em { display: block; font-style: normal; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.norm-save-mode.missing .norm-mode-opt { border-color: #c0392b; }
+
 /* Preview row */
 .norm-save-preview {
   background: var(--gray-50); border: 1px solid var(--border);

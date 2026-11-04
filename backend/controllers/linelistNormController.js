@@ -113,8 +113,11 @@ ensureLineListHistory().catch((err) => console.error('line_list_history self-mig
 // First number in a unit label: "101 (PDH Unit)" / "101(PDH Unit)" → "101"
 const unitCode = (u) => (String(u || '').match(/^\s*(\d+)/) || [])[1] || String(u || '').trim();
 
-// Replace a job's rows in line_list with this upload (one transaction, caller's client)
-async function replaceJobLineList(client, jobNo, rows, savedBy) {
+// Write this upload's rows into the job's line_list (one transaction, caller's client).
+// add = false: the job's line list is replaced by these rows (a new revision).
+// add = true:  the lines already saved stay; these rows are added, and a line already
+//              there (same unit, line no, service) is updated — more files of the same revision.
+async function writeJobLineList(client, jobNo, rows, savedBy, add) {
   // Same unique key as PC-2 (project_id, unit_no, line_no, service) — a repeated line keeps the last row
   const byKey = new Map();
   for (const row of rows) {
@@ -129,8 +132,15 @@ async function replaceJobLineList(client, jobNo, rows, savedBy) {
   );
   const parentOf = new Map(units.map((u) => [u.unit_no, u.parent_unit || u.unit_no]));
 
-  await client.query('DELETE FROM line_list WHERE project_id = $1', [jobNo]);
+  if (!add) await client.query('DELETE FROM line_list WHERE project_id = $1', [jobNo]);
   const cols = ['project_id', 'parent_unit', ...LL_COLS, 'has_mismatch', 'saved_by', 'saved_on'];
+  const onConflict = add
+    ? ` ON CONFLICT (project_id, unit_no, line_no, service) DO UPDATE SET ` +
+      cols.filter((c) => !['project_id', 'unit_no', 'line_no', 'service'].includes(c))
+        .map((c) => `${c} = EXCLUDED.${c}`).join(', ')
+    : '';
+  const { rows: [{ n: before }] } = await client.query(
+    'SELECT count(*)::int AS n FROM line_list WHERE project_id = $1', [jobNo]);
   const savedOn = new Date().toISOString();
   const BATCH = 500;
   for (let i = 0; i < unique.length; i += BATCH) {
@@ -143,15 +153,29 @@ async function replaceJobLineList(client, jobNo, rows, savedBy) {
       params.push(...vals);
       return `(${vals.map((_, j) => `$${start + j + 1}`).join(', ')})`;
     });
-    await client.query(`INSERT INTO line_list (${cols.join(', ')}) VALUES ${values.join(', ')}`, params);
+    await client.query(`INSERT INTO line_list (${cols.join(', ')}) VALUES ${values.join(', ')}${onConflict}`, params);
   }
-  return { saved: unique.length, duplicatesMerged: rows.length - unique.length };
+  const { rows: [{ n: total }] } = await client.query(
+    'SELECT count(*)::int AS n FROM line_list WHERE project_id = $1', [jobNo]);
+  return {
+    saved: unique.length, duplicatesMerged: rows.length - unique.length, total,
+    added: add ? total - before : total, updated: add ? unique.length - (total - before) : 0,
+  };
+}
+
+// Highest revision of a job's line list (null = none yet)
+async function maxRev(client, jobNo) {
+  const { rows } = await client.query('SELECT MAX(rev_no) AS max_rev FROM linelist_uploads WHERE job_no = $1', [jobNo]);
+  return rows[0].max_rev;
 }
 
 // ── POST /api/linelist/save ───────────────────────────────────────────────────
-// Body: { jobNo, revNo, sourceFiles: string[], rows: object[] }
+// Body: { jobNo, revNo, mode, sourceFiles: string[], rows: object[] }
+//   mode 'new' (default): a new revision — revNo must be above the job's highest; replaces the line list
+//   mode 'add': these files belong to the current (highest) revision — added to the line list
 async function saveLinelist(req, res) {
-  const { jobNo, revNo, sourceFiles, rows } = req.body || {};
+  const { jobNo, sourceFiles, rows } = req.body || {};
+  const mode = req.body?.mode === 'add' ? 'add' : 'new';
   const userId = req.session?.user?.id;
 
   if (!jobNo)  return res.status(400).json({ ok: false, message: 'jobNo is required.' });
@@ -160,6 +184,23 @@ async function saveLinelist(req, res) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // One save per job at a time (the revision number is decided inside the transaction)
+    await client.query(`SELECT pg_advisory_xact_lock(hashtext('linelist_save'), hashtext($1))`, [jobNo]);
+    const current = await maxRev(client, jobNo);
+    let revNo;
+    if (mode === 'add') {
+      if (current === null) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ ok: false, message: `Job ${jobNo} has no line list yet — save it as a new revision.` });
+      }
+      revNo = current;
+    } else {
+      revNo = Number.isInteger(Number(req.body?.revNo)) ? Number(req.body.revNo) : (current === null ? 0 : current + 1);
+      if (current !== null && revNo <= current) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ ok: false, message: `Rev ${current} already exists — choose a higher revision, or add these files to Rev ${current}.` });
+      }
+    }
 
     // Mark all previous uploads for this job as not latest
     await client.query(
@@ -171,17 +212,19 @@ async function saveLinelist(req, res) {
     const { rows: upRows } = await client.query(
       `INSERT INTO linelist_uploads (job_no, source_files, rev_no, uploaded_by, row_count, is_latest)
        VALUES ($1, $2, $3, $4, $5, TRUE) RETURNING id`,
-      [jobNo, JSON.stringify(sourceFiles || []), revNo ?? 0, userId, rows.length]
+      [jobNo, JSON.stringify(sourceFiles || []), revNo, userId, rows.length]
     );
     const uploadId = upRows[0].id;
 
     // The job's current line list (what ePULSE pages and SSMS read)
-    const ll = await replaceJobLineList(client, jobNo, rows, userId);
-    // Keep this revision in the history (older revisions stay there)
+    const ll = await writeJobLineList(client, jobNo, rows, userId, mode === 'add');
+    // Keep this upload in the history (older uploads stay there); the copy is the whole
+    // line list after this save, so the last upload of a revision holds that revision complete
     await archiveUpload(client, jobNo, uploadId);
 
     await client.query('COMMIT');
-    res.json({ ok: true, uploadId, rowCount: rows.length, lineListRows: ll.saved, duplicatesMerged: ll.duplicatesMerged });
+    res.json({ ok: true, uploadId, mode, revNo, rowCount: rows.length, lineListRows: ll.saved,
+               duplicatesMerged: ll.duplicatesMerged, added: ll.added, updated: ll.updated, totalLines: ll.total });
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('saveLinelist error:', err);
@@ -229,14 +272,16 @@ async function getJobsSummary(req, res) {
 async function checkRev(req, res) {
   const { jobNo } = req.params;
   try {
-    const { rows } = await pool.query(`
-      SELECT MAX(rev_no) AS max_rev FROM linelist_uploads WHERE job_no = $1
-    `, [jobNo]);
-    const maxRev = rows[0].max_rev;
-    if (maxRev === null) {
+    const { rows: [r] } = await pool.query(`
+      SELECT (SELECT MAX(rev_no) FROM linelist_uploads WHERE job_no = $1) AS max_rev,
+             (SELECT count(*)::int FROM line_list WHERE project_id = $1) AS lines`, [jobNo]);
+    if (r.max_rev === null) {
       res.json({ ok: true, exists: false, nextRev: 0 });
     } else {
-      res.json({ ok: true, exists: true, nextRev: maxRev + 1, currentRev: maxRev });
+      const { rows: [b] } = await pool.query(
+        `SELECT count(*)::int AS uploads FROM linelist_uploads WHERE job_no = $1 AND rev_no = $2`, [jobNo, r.max_rev]);
+      res.json({ ok: true, exists: true, nextRev: r.max_rev + 1, currentRev: r.max_rev,
+                 currentLines: r.lines, currentUploads: b.uploads });
     }
   } catch (err) {
     console.error('checkRev error:', err);

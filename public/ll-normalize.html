@@ -153,7 +153,7 @@
         </div>
         <div>
           <div class="ll-card-title">Save to PIMS Database</div>
-          <div class="ll-card-sub">Select a job and revision number — existing data for this job will be superseded (revision history preserved)</div>
+          <div class="ll-card-sub">Select a job — add more files to its current revision, or save a new revision (revision history preserved)</div>
         </div>
       </div>
       <div class="ll-card-body" id="saveFormBody">
@@ -177,6 +177,20 @@
               Save to PIMS
             </button>
           </div>
+        </div>
+
+        <!-- Shown when the job already has a line list: these files are more of the same revision, or a new one -->
+        <div class="norm-save-mode" id="saveMode" style="display:none;">
+          <label class="norm-mode-opt">
+            <input type="radio" name="saveMode" value="add"/>
+            <span><strong id="modeAddTitle">Add these files to Rev 0</strong>
+              <em id="modeAddSub">The lines already saved stay; lines in these files are added (or updated if already there).</em></span>
+          </label>
+          <label class="norm-mode-opt">
+            <input type="radio" name="saveMode" value="new"/>
+            <span><strong id="modeNewTitle">New revision (Rev 1)</strong>
+              <em>Replaces the whole line list of this job with only these files. The older revision stays in the history.</em></span>
+          </label>
         </div>
 
         <!-- Preview -->
