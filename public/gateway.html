@@ -620,6 +620,54 @@
                   <h2 class="kpi-section-title">MTO</h2>
                   <div class="kpi-mosaic">
                     <div class="kpi-section-empty">No KPI cards yet</div>
+
+                    <!-- MR Released -->
+                    <div class="kpi-tile kpi-tile--gauge-sm span-4" id="kpi-mr-released">
+                      <div class="kpi-tile-head"><span class="kpi-tile-label">MR Released</span></div>
+                      <div class="kpi-gauge-wrap">
+                        <svg viewBox="0 0 100 100">
+                          <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
+                          <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
+                            stroke-dasharray="20 206" />
+                        </svg>
+                        <div class="kpi-gauge-value">—<small>released</small></div>
+                      </div>
+                      <span class="kpi-caption" id="kpi-mr-released-caption">Awaiting data feed…</span>
+                    </div>
+
+
+                    <!-- MTO Status — MTO-1 / MTO-2 / MTO-3 progress -->
+                    <div class="kpi-tile kpi-tile--hbars span-4" id="kpi-mto-status">
+                      <div class="kpi-tile-head">
+                        <span class="kpi-tile-label">MTO Status</span>
+                        <span class="kpi-tile-badge">MTO-1 · 2 · 3</span>
+                      </div>
+                      <div class="kpi-hbars">
+                        <div class="kpi-hbar-row">
+                          <span class="kpi-hbar-label">MTO-1</span>
+                          <div class="kpi-hbar-track">
+                            <div class="kpi-hbar-fill" id="kpi-mto1-fill"></div>
+                          </div>
+                          <span class="kpi-hbar-count" id="kpi-mto1-pct">—</span>
+                        </div>
+                        <div class="kpi-hbar-row">
+                          <span class="kpi-hbar-label">MTO-2</span>
+                          <div class="kpi-hbar-track">
+                            <div class="kpi-hbar-fill" id="kpi-mto2-fill"></div>
+                          </div>
+                          <span class="kpi-hbar-count" id="kpi-mto2-pct">—</span>
+                        </div>
+                        <div class="kpi-hbar-row">
+                          <span class="kpi-hbar-label">MTO-3</span>
+                          <div class="kpi-hbar-track">
+                            <div class="kpi-hbar-fill" id="kpi-mto3-fill"></div>
+                          </div>
+                          <span class="kpi-hbar-count" id="kpi-mto3-pct">—</span>
+                        </div>
+                      </div>
+                      <span class="kpi-caption" id="kpi-mto-status-caption">Awaiting data feed…</span>
+                    </div>
+
                   </div>
                 </section>
                 <section class="kpi-section" id="kpi-section-equipment" data-section="equipment">
@@ -789,20 +837,6 @@
                         <div class="kpi-gauge-value sm">—</div>
                       </div>
                       <span class="kpi-caption" id="kpi-vendor-drawings-caption">Awaiting data feed…</span>
-                    </div>
-
-                    <!-- MR Released -->
-                    <div class="kpi-tile kpi-tile--gauge-sm" id="kpi-mr-released">
-                      <div class="kpi-tile-head"><span class="kpi-tile-label">MR Released</span></div>
-                      <div class="kpi-gauge-wrap sm">
-                        <svg viewBox="0 0 100 100">
-                          <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
-                          <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
-                            stroke-dasharray="20 206" />
-                        </svg>
-                        <div class="kpi-gauge-value sm">—<small>released</small></div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-mr-released-caption">Awaiting data feed…</span>
                     </div>
 
                   </div>
