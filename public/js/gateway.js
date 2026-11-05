@@ -636,10 +636,11 @@ const DEMO_MILESTONES = [
 ];
 
 // Two designs are being compared (switch in the card head, kept per browser):
-// 'timeline' — thin axis with dots; 'journey' — next-milestone panel + gradient road.
+// 'journey'  — next-milestone panel + gradient road;
+// 'calendar' — the plan's year(s) as month calendars + an agenda list.
 const PM_STYLE_KEY = 'gateway.pmStyle';
 let pmStyle = 'journey';
-try { if (localStorage.getItem(PM_STYLE_KEY) === 'timeline') pmStyle = 'timeline'; } catch (_) {}
+try { if (localStorage.getItem(PM_STYLE_KEY) === 'calendar') pmStyle = 'calendar'; } catch (_) {}
 let pmMilestones = [];
 
 function renderProjectMilestones(milestones) {
@@ -648,6 +649,7 @@ function renderProjectMilestones(milestones) {
   const card = document.getElementById('projectMilestones');
   if (!track || !card) return;
   card.classList.toggle('journey', pmStyle === 'journey');
+  card.classList.toggle('calendar', pmStyle === 'calendar');
   document.querySelectorAll('#pmSwitch button').forEach(b => b.classList.toggle('active', b.dataset.style === pmStyle));
   const list = pmMilestones.filter(m => m && m.date).map(m => ({ ...m, t: new Date(m.date + 'T00:00:00') }))
     .filter(m => !isNaN(m.t)).sort((a, b) => a.t - b.t);
@@ -661,7 +663,7 @@ function renderProjectMilestones(milestones) {
   const pos = (d) => ((d - start) / span * 100).toFixed(2) + '%';
   const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const g = { list, today, start, end, pos, fmt };
-  track.innerHTML = pmStyle === 'journey' ? journeyHtml(g) : timelineHtml(g);
+  track.innerHTML = pmStyle === 'journey' ? journeyHtml(g) : calendarHtml(g);
 }
 
 function journeyHtml({ list, today, start, end, pos, fmt }) {
@@ -705,23 +707,55 @@ function journeyHtml({ list, today, start, end, pos, fmt }) {
   return panel + `<div class="pmj-road">${road}</div>`;
 }
 
-function timelineHtml({ list, today, start, end, pos, fmt }) {
-  let html = '<div class="pm-axis"></div>';
-  const lastDone = list.filter(m => m.t <= today).pop();
-  if (lastDone) html += `<div class="pm-axis-done" style="width:${pos(lastDone.t)}"></div>`;
-  for (let d = new Date(start.getFullYear(), start.getMonth() + 1, 1); d < end; d.setMonth(d.getMonth() + 1)) {
-    html += `<span class="pm-month" style="left:${pos(d)}">${d.toLocaleDateString('en-GB', { month: 'short' })}</span>`;
-    if (d.getMonth() === 0) html += `<span class="pm-year" style="left:${pos(d)}">${d.getFullYear()}</span>`;
+// "in 14 days" / "achieved 7 months ago"
+function pmRelative(t, today) {
+  const days = Math.round((t - today) / 86400000), n = Math.abs(days);
+  const amount = n < 45 ? `${n} day${n === 1 ? '' : 's'}` : `${Math.round(n / 30.4)} months`;
+  if (days === 0) return 'today';
+  return days > 0 ? `in ${amount}` : `achieved ${amount} ago`;
+}
+
+function calendarHtml({ list, today, fmt }) {
+  const next = list.find(m => m.t > today);
+  const key = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  const byDay = new Map();
+  list.forEach((m, i) => { const k = key(m.t); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push({ ...m, i }); });
+
+  // whole calendar years from the first milestone (or today) to the last
+  const y0 = Math.min(list[0].t.getFullYear(), today.getFullYear());
+  const y1 = Math.max(list[list.length - 1].t.getFullYear(), today.getFullYear());
+  let months = '';
+  for (let y = y0; y <= y1; y++) for (let mo = 0; mo < 12; mo++) {
+    const firstDay = new Date(y, mo, 1), dim = new Date(y, mo + 1, 0).getDate();
+    const lead = (firstDay.getDay() + 6) % 7;                    // Monday first
+    let cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="pmc-wd">${w}</span>`).join('');
+    cells += '<span></span>'.repeat(lead);
+    let hasMs = false;
+    for (let d = 1; d <= dim; d++) {
+      const day = new Date(y, mo, d), ms = byDay.get(key(day));
+      const cls = ['pmc-day'];
+      if (day < today) cls.push('past');
+      if (+day === +today) cls.push('today');
+      let title = +day === +today ? 'Today' : '';
+      if (ms) {
+        hasMs = true;
+        cls.push('ms', day <= today ? 'done' : (ms.some(m => m === next || (next && m.name === next.name && +m.t === +next.t)) ? 'next' : 'due'));
+        title = ms.map(m => `${m.name} — ${fmt(m.t)}`).join('\n');
+      }
+      cells += `<span class="${cls.join(' ')}"${title ? ` title="${escHtml(title)}"` : ''}>${d}</span>`;
+    }
+    const gone = new Date(y, mo + 1, 0) < today;
+    months += `<div class="pmc-month${gone ? ' gone' : ''}"><h4>${firstDay.toLocaleDateString('en-GB', { month: 'short' })} <small>${y}</small>${hasMs ? '<i></i>' : ''}</h4>
+      <div class="pmc-grid">${cells}</div></div>`;
   }
-  html += `<div class="pm-today" style="left:${pos(today)}"><span>Today</span></div>`;
-  list.forEach((m, i) => {
-    const cls = [m.t <= today ? 'done' : 'due', i % 2 ? 'down' : 'up'].join(' ');
-    html += `<div class="pm-ms ${cls}" style="left:${pos(m.t)}" title="${escHtml(m.name)} — ${fmt(m.t)}">
-      <span class="pm-ms-stem"></span><span class="pm-ms-dot"></span>
-      <span class="pm-ms-label"><span class="pm-ms-name">${escHtml(m.name)}</span><span class="pm-ms-date">${fmt(m.t)}</span></span>
-    </div>`;
-  });
-  return html;
+
+  const agenda = list.map((m, i) => {
+    const state = m.t <= today ? 'done' : (m === next ? 'next' : 'due');
+    return `<div class="pmc-item ${state}"><span class="pmc-node">${state === 'done' ? '✓' : i + 1}</span>
+      <span><b>${escHtml(m.name)}</b><small>${fmt(m.t)} · ${pmRelative(m.t, today)}</small></span></div>`;
+  }).join('');
+  return `<div class="pmc-months">${months}</div>
+    <div class="pmc-agenda"><span class="pmc-agenda-head">Agenda · ${list.filter(m => m.t <= today).length} of ${list.length} achieved</span>${agenda}</div>`;
 }
 
 document.querySelectorAll('#pmSwitch button').forEach(b => b.addEventListener('click', () => {

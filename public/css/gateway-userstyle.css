@@ -987,42 +987,54 @@ body {
 .pm-dot.due { background: var(--bg-card); }
 .pm-dot.today { border: 0; width: 2px; height: 11px; border-radius: 1px; background: var(--amber); }
 .pm-scroll { overflow-x: auto; margin-top: 4px; }
-.pm-track { position: relative; min-width: 720px; height: 132px; }
-.pm-axis { position: absolute; left: 0; right: 0; top: 66px; height: 2px; background: var(--border); }
-.pm-axis-done { position: absolute; left: 0; top: 66px; height: 2px; background: var(--accent); }
-.pm-month {
-  position: absolute; top: 74px; transform: translateX(-50%);
-  font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); white-space: nowrap;
-}
-.pm-month::before {
-  content: ""; position: absolute; left: 50%; top: -11px; width: 1px; height: 6px; background: var(--border);
-}
-.pm-year { position: absolute; top: 90px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); opacity: 0.8; }
-.pm-today { position: absolute; top: 20px; height: 92px; width: 2px; margin-left: -1px; background: var(--amber); border-radius: 1px; }
-.pm-today span {
-  position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
-  font-family: var(--font-mono); font-size: 9px; color: var(--amber); white-space: nowrap;
-}
-.pm-ms { position: absolute; top: 0; height: 132px; transform: translateX(-50%); }
-.pm-ms-dot {
-  position: absolute; top: 61px; left: 50%; margin-left: -6px;
-  width: 12px; height: 12px; border-radius: 50%;
-  border: 2px solid var(--accent); background: var(--bg-card); box-sizing: border-box;
-}
-.pm-ms.done .pm-ms-dot { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
-.pm-ms-stem { position: absolute; left: 50%; width: 1px; background: var(--border); }
-.pm-ms.up .pm-ms-stem { top: 40px; height: 21px; }
-.pm-ms.down .pm-ms-stem { top: 73px; height: 0; }
-.pm-ms-label {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  text-align: center; white-space: nowrap; line-height: 1.25;
-}
-.pm-ms.up .pm-ms-label { top: 4px; }
-.pm-ms.down .pm-ms-label { top: 100px; }
-.pm-ms-name { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-primary); }
-.pm-ms-date { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
-.pm-ms.due .pm-ms-name { color: var(--text-secondary); font-weight: 500; }
+.pm-track { position: relative; min-width: 720px; min-height: 120px; }
 .pm-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted); }
+.pm-dot.next { background: var(--accent-dim); }
+.pm-dot.today { border-color: var(--amber); }
+
+/* ── "Calendar" design: the plan's year(s) as month calendars + an agenda ── */
+.pm-card.calendar .pm-track { display: grid; grid-template-columns: 1fr 280px; gap: 22px; min-width: 980px; margin-top: 8px; }
+.pmc-months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 18px; }
+.pmc-month h4 {
+  margin: 0 0 5px; display: flex; align-items: center; gap: 5px;
+  font-family: var(--font-display); font-size: 11.5px; font-weight: 700; color: var(--text-primary);
+}
+.pmc-month h4 small { font-weight: 400; color: var(--text-muted); }
+.pmc-month h4 i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.pmc-month.gone h4 { color: var(--text-secondary); }
+.pmc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.pmc-wd { font-size: 8.5px; text-align: center; color: var(--text-muted); padding-bottom: 1px; }
+.pmc-day {
+  height: 17px; border-radius: 4px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; color: var(--text-secondary);
+}
+.pmc-day.past { color: var(--text-muted); background: var(--grid-color); }
+.pmc-day.today { box-shadow: inset 0 0 0 1.5px var(--amber); color: var(--amber); font-weight: 700; }
+.pmc-day.ms { font-weight: 700; cursor: default; }
+.pmc-day.ms.done { background: linear-gradient(135deg, var(--accent), var(--purple)); color: #fff; box-shadow: 0 2px 6px var(--accent-glow); }
+.pmc-day.ms.due { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); }
+.pmc-day.ms.next { background: var(--accent-dim); }
+.pmc-day.ms.next::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 6px;
+  border: 1.5px solid var(--accent); animation: pmjPulse 2s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .pmc-day.ms.next::after { animation: none; opacity: 0.4; } }
+.pmc-agenda { border-left: 1px solid var(--border); padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.pmc-agenda-head { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 2px; }
+.pmc-item { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; }
+.pmc-item.next { background: var(--accent-dim); }
+.pmc-node {
+  width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700;
+  background: var(--bg-card); border: 2px solid var(--border-hover); color: var(--text-muted);
+}
+.pmc-item.done .pmc-node { border: 0; color: #fff; background: linear-gradient(135deg, var(--accent), var(--purple)); }
+.pmc-item.next .pmc-node { border-color: var(--accent); color: var(--accent); background: var(--bg-card); }
+.pmc-item b { display: block; font-size: 12px; color: var(--text-primary); }
+.pmc-item.done b { color: var(--text-secondary); font-weight: 600; }
+.pmc-item small { display: block; font-size: 10.5px; color: var(--text-muted); }
+.pmc-item.next small { color: var(--accent); font-weight: 600; }
 
 /* Design switch (temporary, while the two designs are compared) */
 .pm-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
