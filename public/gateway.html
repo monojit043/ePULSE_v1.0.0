@@ -483,6 +483,94 @@
                   <h2 class="kpi-section-title">Isometrics</h2>
                   <div class="kpi-mosaic">
                     <div class="kpi-section-empty">No KPI cards yet</div>
+
+                    <!-- Line Modelling Status — bar chart by size range -->
+                    <div class="kpi-tile kpi-tile--bars span-4" id="kpi-line-modelling">
+                      <div class="kpi-tile-head">
+                        <span class="kpi-tile-label">Line Modelling Status</span>
+                        <span class="kpi-tile-badge">SIZE-WISE</span>
+                      </div>
+                      <div class="kpi-modelled-summary">
+                        <span class="kpi-modelled-frac" id="kpi-lm-fraction">—</span>
+                        <span class="kpi-modelled-sub">lines modelled</span>
+                      </div>
+                      <div class="kpi-bar-legend">
+                        <span><i class="dot modelled"></i>Modelled</span>
+                        <span><i class="dot remaining"></i>Remaining</span>
+                      </div>
+                      <div class="kpi-barchart">
+                        <div class="bar-col">
+                          <div class="bar-stack" style="height:38%">
+                            <div class="bar-remaining" style="height:0%"></div>
+                            <div class="bar-modelled pulse" style="height:100%"></div>
+                          </div>
+                          <span class="bar-col-label">&le;1.5&Prime;</span>
+                        </div>
+                        <div class="bar-col">
+                          <div class="bar-stack" style="height:62%">
+                            <div class="bar-remaining" style="height:0%"></div>
+                            <div class="bar-modelled pulse" style="height:100%"></div>
+                          </div>
+                          <span class="bar-col-label">2&Prime;-6&Prime;</span>
+                        </div>
+                        <div class="bar-col">
+                          <div class="bar-stack" style="height:44%">
+                            <div class="bar-remaining" style="height:0%"></div>
+                            <div class="bar-modelled pulse" style="height:100%"></div>
+                          </div>
+                          <span class="bar-col-label">8&Prime;-12&Prime;</span>
+                        </div>
+                        <div class="bar-col">
+                          <div class="bar-stack" style="height:28%">
+                            <div class="bar-remaining" style="height:0%"></div>
+                            <div class="bar-modelled pulse" style="height:100%"></div>
+                          </div>
+                          <span class="bar-col-label">&ge;14&Prime;</span>
+                        </div>
+                      </div>
+                      <span class="kpi-caption" id="kpi-line-modelling-caption">Awaiting data feed…</span>
+                    </div>
+
+                    <!-- GAD Status -->
+                    <div class="kpi-tile kpi-tile--gauge-sm span-4" id="kpi-gad">
+                      <div class="kpi-tile-head"><span class="kpi-tile-label">GAD Status</span></div>
+                      <div class="kpi-gauge-wrap">
+                        <svg viewBox="0 0 100 100">
+                          <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
+                          <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
+                            stroke-dasharray="20 206" />
+                        </svg>
+                        <div class="kpi-gauge-value">—<small>issued</small></div>
+                      </div>
+                      <span class="kpi-caption" id="kpi-gad-caption">Awaiting data feed…</span>
+                    </div>
+
+                    <!-- ISO Issued / Total ISO — revision-wise bar chart -->
+                    <div class="kpi-tile kpi-tile--bars span-4" id="kpi-iso-issued">
+                      <div class="kpi-tile-head">
+                        <span class="kpi-tile-label">ISO Issued / Total ISO</span>
+                        <span class="kpi-tile-badge">REV-WISE</span>
+                      </div>
+                      <div class="kpi-barchart">
+                        <div class="bar-col">
+                          <div class="bar pulse" style="height:34%"></div><span class="bar-col-label">Rev 0</span>
+                        </div>
+                        <div class="bar-col">
+                          <div class="bar pulse" style="height:50%"></div><span class="bar-col-label">Rev 1</span>
+                        </div>
+                        <div class="bar-col">
+                          <div class="bar pulse" style="height:40%"></div><span class="bar-col-label">Rev 2</span>
+                        </div>
+                        <div class="bar-col">
+                          <div class="bar pulse" style="height:26%"></div><span class="bar-col-label">Rev 3</span>
+                        </div>
+                        <div class="bar-col">
+                          <div class="bar pulse" style="height:18%"></div><span class="bar-col-label">Rev 4+</span>
+                        </div>
+                      </div>
+                      <span class="kpi-caption" id="kpi-iso-issued-caption">Awaiting data feed…</span>
+                    </div>
+
                   </div>
                 </section>
                 <section class="kpi-section" id="kpi-section-stress" data-section="stress">
@@ -509,32 +597,6 @@
                 <section class="kpi-section kpi-section--holding" id="kpi-section-unplaced">
                   <h2 class="kpi-section-title">Not placed yet <span class="kpi-section-note">demo data — not connected</span></h2>
                 <div class="kpi-mosaic">
-
-                  <!-- ISO Issued / Total ISO — revision-wise bar chart -->
-                  <div class="kpi-tile kpi-tile--bars span-4" id="kpi-iso-issued">
-                    <div class="kpi-tile-head">
-                      <span class="kpi-tile-label">ISO Issued / Total ISO</span>
-                      <span class="kpi-tile-badge">REV-WISE</span>
-                    </div>
-                    <div class="kpi-barchart">
-                      <div class="bar-col">
-                        <div class="bar pulse" style="height:34%"></div><span class="bar-col-label">Rev 0</span>
-                      </div>
-                      <div class="bar-col">
-                        <div class="bar pulse" style="height:50%"></div><span class="bar-col-label">Rev 1</span>
-                      </div>
-                      <div class="bar-col">
-                        <div class="bar pulse" style="height:40%"></div><span class="bar-col-label">Rev 2</span>
-                      </div>
-                      <div class="bar-col">
-                        <div class="bar pulse" style="height:26%"></div><span class="bar-col-label">Rev 3</span>
-                      </div>
-                      <div class="bar-col">
-                        <div class="bar pulse" style="height:18%"></div><span class="bar-col-label">Rev 4+</span>
-                      </div>
-                    </div>
-                    <span class="kpi-caption" id="kpi-iso-issued-caption">Awaiting data feed…</span>
-                  </div>
 
                   <!-- Model Review Status — milestone timeline (done / planned / to-plan) -->
                   <div class="kpi-tile kpi-tile--milestones span-4" id="kpi-model-review">
@@ -573,53 +635,6 @@
                         </div>
                       </div>
                     </div>
-                  </div>
-
-                  <!-- Line Modelling Status — bar chart by size range -->
-                  <div class="kpi-tile kpi-tile--bars span-4" id="kpi-line-modelling">
-                    <div class="kpi-tile-head">
-                      <span class="kpi-tile-label">Line Modelling Status</span>
-                      <span class="kpi-tile-badge">SIZE-WISE</span>
-                    </div>
-                    <div class="kpi-modelled-summary">
-                      <span class="kpi-modelled-frac" id="kpi-lm-fraction">—</span>
-                      <span class="kpi-modelled-sub">lines modelled</span>
-                    </div>
-                    <div class="kpi-bar-legend">
-                      <span><i class="dot modelled"></i>Modelled</span>
-                      <span><i class="dot remaining"></i>Remaining</span>
-                    </div>
-                    <div class="kpi-barchart">
-                      <div class="bar-col">
-                        <div class="bar-stack" style="height:38%">
-                          <div class="bar-remaining" style="height:0%"></div>
-                          <div class="bar-modelled pulse" style="height:100%"></div>
-                        </div>
-                        <span class="bar-col-label">&le;1.5&Prime;</span>
-                      </div>
-                      <div class="bar-col">
-                        <div class="bar-stack" style="height:62%">
-                          <div class="bar-remaining" style="height:0%"></div>
-                          <div class="bar-modelled pulse" style="height:100%"></div>
-                        </div>
-                        <span class="bar-col-label">2&Prime;-6&Prime;</span>
-                      </div>
-                      <div class="bar-col">
-                        <div class="bar-stack" style="height:44%">
-                          <div class="bar-remaining" style="height:0%"></div>
-                          <div class="bar-modelled pulse" style="height:100%"></div>
-                        </div>
-                        <span class="bar-col-label">8&Prime;-12&Prime;</span>
-                      </div>
-                      <div class="bar-col">
-                        <div class="bar-stack" style="height:28%">
-                          <div class="bar-remaining" style="height:0%"></div>
-                          <div class="bar-modelled pulse" style="height:100%"></div>
-                        </div>
-                        <span class="bar-col-label">&ge;14&Prime;</span>
-                      </div>
-                    </div>
-                    <span class="kpi-caption" id="kpi-line-modelling-caption">Awaiting data feed…</span>
                   </div>
 
                   <!-- ISO Worked On — weekly issued bars + cumulative achievement curve -->
@@ -695,20 +710,6 @@
                         <div class="kpi-gauge-value sm">—<small>issued</small></div>
                       </div>
                       <span class="kpi-caption" id="kpi-special-support-caption">Awaiting data feed…</span>
-                    </div>
-
-                    <!-- GAD Status -->
-                    <div class="kpi-tile kpi-tile--gauge-sm" id="kpi-gad">
-                      <div class="kpi-tile-head"><span class="kpi-tile-label">GAD Status</span></div>
-                      <div class="kpi-gauge-wrap sm">
-                        <svg viewBox="0 0 100 100">
-                          <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
-                          <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
-                            stroke-dasharray="20 206" />
-                        </svg>
-                        <div class="kpi-gauge-value sm">—<small>issued</small></div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-gad-caption">Awaiting data feed…</span>
                     </div>
 
                     <!-- Nozzle Orientation Status -->
