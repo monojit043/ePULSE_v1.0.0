@@ -461,8 +461,6 @@
                 <div class="status-strip" id="statusStrip">
                   <div class="status-chip" data-metric="model-review"><span class="status-chip-dot"></span><span
                       class="status-chip-label">Review Done</span><span class="status-chip-value">—</span></div>
-                  <div class="status-chip" data-metric="iso-worked"><span class="status-chip-dot"></span><span
-                      class="status-chip-label">ISO Worked</span><span class="status-chip-value">—</span></div>
                   <div class="status-chip" data-metric="special-support"><span class="status-chip-dot"></span><span
                       class="status-chip-label">Spec. Support</span><span class="status-chip-value">—</span></div>
                   <div class="status-chip" data-metric="mds"><span class="status-chip-dot"></span><span
@@ -781,47 +779,6 @@
                         </div>
                       </div>
                     </div>
-                  </div>
-
-                  <!-- ISO Worked On — weekly issued bars + cumulative achievement curve -->
-                  <div class="kpi-tile kpi-tile--combo span-8" id="kpi-iso-worked">
-                    <div class="kpi-tile-head">
-                      <span class="kpi-tile-label">ISO Worked On</span>
-                      <span class="kpi-tile-badge">TIMELINE</span>
-                    </div>
-                    <div class="kpi-combo-legend">
-                      <span><i class="dot bars"></i>Weekly issued</span>
-                      <span><i class="dot line"></i>Cumulative</span>
-                    </div>
-                    <div class="kpi-combo-chart">
-                      <svg viewBox="0 0 460 150" preserveAspectRatio="none">
-                        <g class="kpi-trend-grid">
-                          <line x1="0" y1="20" x2="460" y2="20" />
-                          <line x1="0" y1="80" x2="460" y2="80" />
-                          <line x1="0" y1="140" x2="460" y2="140" />
-                        </g>
-                        <g id="kpi-iso-bars">
-                          <rect class="combo-bar pulse" x="11" y="140" width="36" height="0" />
-                          <rect class="combo-bar pulse" x="68" y="140" width="36" height="0" />
-                          <rect class="combo-bar pulse" x="126" y="140" width="36" height="0" />
-                          <rect class="combo-bar pulse" x="183" y="140" width="36" height="0" />
-                          <rect class="combo-bar pulse" x="241" y="140" width="36" height="0" />
-                          <rect class="combo-bar pulse" x="298" y="140" width="36" height="0" />
-                          <rect class="combo-bar pulse" x="356" y="140" width="36" height="0" />
-                          <rect class="combo-bar pulse" x="413" y="140" width="36" height="0" />
-                        </g>
-                        <g id="kpi-iso-bar-values"></g>
-                        <polyline class="kpi-combo-line-track" points="" />
-                        <polyline class="kpi-combo-line-sweep" id="kpi-iso-cum-line" points="" />
-                        <g id="kpi-iso-cum-dots"></g>
-                      </svg>
-                      <div class="kpi-combo-labels">
-                        <span>W1</span><span>W2</span><span>W3</span><span>W4</span>
-                        <span>W5</span><span>W6</span><span>W7</span><span>W8</span>
-                      </div>
-                    </div>
-                    <span class="kpi-caption" id="kpi-iso-worked-caption">Weekly ISO throughput · awaiting data
-                      feed…</span>
                   </div>
 
                   <!-- Progress from PPMS — gauge -->

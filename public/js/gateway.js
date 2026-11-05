@@ -399,7 +399,6 @@ function setRailBadge(view, count) {
     'iso-issued':      'kpi-iso-issued',
     'model-review':    'kpi-model-review',
     'line-modelling':  'kpi-line-modelling',
-    'iso-worked':      'kpi-iso-worked',
     'ppms':            'kpi-ppms-progress',
     'special-support': 'kpi-special-support',
     'gad':              'kpi-gad',
@@ -673,65 +672,6 @@ function setStackedBars(tileId, buckets) {
   });
 }
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
-function setComboChart(tileId, weeklyValues) {
-  // Weekly bars scaled to the tallest week; an overlaid cumulative line
-  // scaled independently to the running total, sharing the same baseline.
-  const baseline = 140, barMaxH = 100, lineMaxH = 120;
-  const maxWeekly = Math.max(...weeklyValues);
-  let running = 0;
-  const cumulative = weeklyValues.map(v => (running += v));
-  const maxCumulative = cumulative[cumulative.length - 1];
-
-  const bars = document.querySelectorAll(`#${tileId} #kpi-iso-bars .combo-bar`);
-  const valuesGroup = document.getElementById('kpi-iso-bar-values');
-  const dotsGroup = document.getElementById('kpi-iso-cum-dots');
-  const points = [];
-
-  // Real calendar week-ending dates, most recent = today.
-  const today = new Date();
-  const labelEls = document.querySelectorAll(`#${tileId} .kpi-combo-labels span`);
-  labelEls.forEach((el, i) => {
-    const d = new Date(today);
-    d.setDate(d.getDate() - 7 * (labelEls.length - 1 - i));
-    el.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  });
-
-  bars.forEach((bar, i) => {
-    const v = weeklyValues[i];
-    if (v == null) return;
-    const h = Math.round((v / maxWeekly) * barMaxH);
-    const x = parseFloat(bar.getAttribute('x'));
-    const w = parseFloat(bar.getAttribute('width'));
-    bar.setAttribute('y', baseline - h);
-    bar.setAttribute('height', h);
-
-    const label = document.createElementNS(SVG_NS, 'text');
-    label.setAttribute('class', 'combo-bar-value');
-    label.setAttribute('x', x + w / 2);
-    label.setAttribute('y', baseline - h - 6);
-    label.textContent = v;
-    valuesGroup.appendChild(label);
-
-    const cy = baseline - Math.round((cumulative[i] / maxCumulative) * lineMaxH);
-    points.push(`${x + w / 2},${cy}`);
-
-    const dot = document.createElementNS(SVG_NS, 'circle');
-    dot.setAttribute('class', 'combo-dot');
-    dot.setAttribute('cx', x + w / 2);
-    dot.setAttribute('cy', cy);
-    dot.setAttribute('r', 2.5);
-    dotsGroup.appendChild(dot);
-  });
-
-  const pointsStr = points.join(' ');
-  document.querySelector(`#${tileId} .kpi-combo-line-track`).setAttribute('points', pointsStr);
-  document.getElementById('kpi-iso-cum-line').setAttribute('points', pointsStr);
-
-  return { total: maxCumulative };
-}
-
 // STATUS_RULES: placeholder thresholds only — tune once real per-metric
 // targets are agreed with the GL/HOD. Percent metrics: >=75 good, 50-74
 // watch, <50 risk. "dept-hold" is a count where lower is better, so its
@@ -749,7 +689,6 @@ function setStatusStrip() {
   // else, including model-review, stays in this flat chip strip.
   const metrics = [
     ['model-review',    '30%', classifyPercent(30)],
-    ['iso-worked',      '224', 'info'],
     ['special-support', '64%', classifyPercent(64)],
     ['mds',             '74%', classifyPercent(74)],
     ['vendor-drawings', '47%', classifyPercent(47)],
@@ -842,11 +781,6 @@ function revealDemoData() {
   setStackedBars('kpi-line-modelling', [[93, 142], [203, 310], [134, 205], [63, 98]]);
   const lmCaption = document.getElementById('kpi-line-modelling-caption');
   if (lmCaption) lmCaption.textContent = '65% modelled overall';
-
-  // ISO Worked On — weekly bars + cumulative achievement curve
-  const { total: isoTotal } = setComboChart('kpi-iso-worked', [22, 28, 19, 34, 25, 31, 29, 36]);
-  const isoWorkedCaption = document.getElementById('kpi-iso-worked-caption');
-  if (isoWorkedCaption) isoWorkedCaption.textContent = `${isoTotal} ISOs issued over 8 weeks`;
 
   // Other Departments Hold — labels, counts, bar widths
   const deptData = [['Civil', 32, 6], ['Structural', 58, 11], ['Electrical', 20, 4], ['Instrumentation', 46, 9]];
