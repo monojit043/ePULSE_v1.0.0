@@ -1837,6 +1837,99 @@ body {
 .ticket-status.blocked { color: var(--red); background: var(--red-dim); border-color: rgba(255,84,112,0.25); }
 .ticket-status.active  { color: var(--accent); background: var(--accent-dim); border-color: rgba(0,123,255,0.25); }
 .ticket-status.done    { color: var(--green); background: var(--green-dim); border-color: rgba(0,229,160,0.25); }
+.ticket-status.rejected { color: var(--text-muted); background: transparent; border-color: var(--border-hover); text-decoration: line-through; }
+
+/* ─── PENDING WORKS — one task table (toolbar · table · dialog) ─── */
+.pw-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 10px; }
+.pw-toolbar { display: flex; align-items: flex-start; gap: 14px; justify-content: space-between; margin-bottom: 12px; }
+.pw-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.pw-chip {
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary);
+  border-radius: 14px; padding: 4px 10px; font-family: var(--font-body); font-size: 11.5px; cursor: pointer;
+}
+.pw-chip b { margin-left: 3px; color: var(--text-muted); font-weight: 700; }
+.pw-chip:hover { border-color: var(--border-hover); }
+.pw-chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.pw-chip.active b { color: var(--accent); }
+.pw-tools { display: flex; gap: 8px; flex-shrink: 0; }
+.pw-search {
+  width: 190px; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+  font-family: var(--font-body); font-size: 12px; background: var(--bg-card); color: var(--text-primary);
+}
+.pw-btn {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary);
+  border-radius: 8px; padding: 6px 12px; font-family: var(--font-body); font-size: 12px; font-weight: 600;
+}
+.pw-btn svg { width: 14px; height: 14px; }
+.pw-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+.pw-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pw-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+.pw-btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.pw-table-wrap { overflow-x: auto; }
+.pw-table { width: 100%; min-width: 980px; border-collapse: collapse; font-size: 12.5px; }
+.pw-table th {
+  text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+  color: var(--text-muted); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.pw-table th.pw-sorted { color: var(--accent); }
+.pw-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text-secondary); }
+.pw-table tbody tr:hover { background: var(--bg-card-hover); }
+.pw-table tr.closed td { opacity: 0.55; }
+.pw-col-check { width: 28px; }
+.pw-id { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+.pw-task { min-width: 260px; }
+.pw-task-link { display: block; color: var(--text-primary); font-weight: 600; text-decoration: none; }
+a.pw-task-link:hover { color: var(--accent); text-decoration: underline; }
+.pw-task-link.nolink { cursor: default; }
+.pw-sub { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.pw-module { color: var(--text-secondary); }
+.pw-due {
+  border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; background: transparent;
+  font-family: var(--font-body); font-size: 12px; color: var(--text-secondary); cursor: pointer;
+}
+.pw-due:hover:not(:disabled), .pw-due:focus { border-color: var(--border-hover); background: var(--bg-card); }
+.pw-due.overdue { color: var(--red); font-weight: 700; }
+.pw-days { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--text-primary); white-space: nowrap; }
+.pw-days small { font-size: 10.5px; font-weight: 400; color: var(--text-muted); }
+.pw-days.aging { color: var(--amber); }
+.pw-days.old { color: var(--red); }
+.pw-prio {
+  border: 1px solid transparent; border-radius: 7px; padding: 3px 6px; cursor: pointer;
+  font-family: var(--font-body); font-size: 11px; font-weight: 700;
+}
+.pw-prio.high   { color: var(--red);   background: var(--red-dim); }
+.pw-prio.medium { color: var(--amber); background: var(--amber-dim); }
+.pw-prio.low    { color: var(--text-muted); background: var(--border); }
+.pw-col-actions { white-space: nowrap; text-align: right; }
+.pw-act {
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary);
+  border-radius: 6px; padding: 3px 9px; font-family: var(--font-body); font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.pw-act:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pw-act.reject:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+.pw-act:disabled { opacity: 0.4; cursor: default; }
+.pw-empty { text-align: center; color: var(--text-muted); padding: 22px; }
+.pw-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+.pw-dialog {
+  border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; width: min(440px, calc(100vw - 32px));
+  background: var(--bg-card); color: var(--text-primary); box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+.pw-dialog::backdrop { background: rgba(15, 23, 42, 0.35); }
+.pw-dialog h3 { margin: 0 0 12px; font-family: var(--font-display); font-size: 16px; }
+.pw-dialog-task { margin: 0 0 12px; font-size: 12.5px; color: var(--text-secondary); }
+.pw-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 11.5px; color: var(--text-muted); flex: 1; }
+.pw-field input, .pw-field select {
+  border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
+  font-family: var(--font-body); font-size: 13px; background: var(--bg-card); color: var(--text-primary);
+}
+.pw-field-row { display: flex; gap: 10px; }
+.pw-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+@media (max-width: 900px) {
+  .pw-toolbar { flex-direction: column; }
+  .pw-tools { width: 100%; }
+  .pw-search { flex: 1; width: auto; }
+}
 
 /* Monitoring — static activity feed (same "no animation, static" treatment) */
 .kpi-activity-list { display: flex; flex-direction: column; gap: 1px; flex: 1; }

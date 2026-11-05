@@ -382,10 +382,211 @@ function setRailBadge(view, count) {
 }
 
 (function () {
-  const blockedCount = document.querySelectorAll('#view-pending .ticket-status.blocked').length;
+  // Pending Works sets its own badge (blocked tasks) — see PENDING WORKS below
   const riskCount = document.querySelectorAll('#view-monitoring .activity-dot.risk').length;
-  setRailBadge('pending', blockedCount);
   setRailBadge('monitoring', riskCount);
+})();
+
+// ─── PENDING WORKS — one task table across all modules ────────
+// Sample tasks, kept in the page only (not connected to a real task queue
+// yet — changes are lost on reload). Sorted by days pending, longest first;
+// closed tasks (done / rejected) go last. Click a task to open its portal.
+(function () {
+  const sameHost = (port, path) => `${location.protocol}//${location.hostname}:${port}${path}`;
+  // Module → prefix for new IDs + the portal its tasks open in (null = no portal yet)
+  const PW_MODULES = {
+    'PIMS & Utilities':           { prefix: 'PW',  portal: () => sameHost(3400, '/index.html') },
+    'MTO Consolidation':          { prefix: 'MTO', portal: () => sameHost(8090, '/index.html') },
+    'Stress Analysis':            { prefix: 'STR', portal: () => sameHost(4000, '/Login.html') },
+    'Model & Model Review':       { prefix: 'MDL', portal: () => sameHost(5500, '/login.html') },
+    'Coordination — Other Dept.': { prefix: 'CRD', portal: () => 'http://10.40.36.130:5500/login.html' },
+    'Document Review Portal':     { prefix: 'DRP', portal: null },
+    'GAD':                        { prefix: 'GAD', portal: () => '/gad.html' },
+    'Nozzle Orientation':         { prefix: 'NOZ', portal: null },
+    'Clip Drawings':              { prefix: 'CLP', portal: null },
+  };
+  const STATUS = { pending: 'Pending', ongoing: 'Ongoing', active: 'Active', blocked: 'Blocked', done: 'Done', rejected: 'Rejected' };
+  const CLOSED = new Set(['done', 'rejected']);
+  const PRIORITY = ['High', 'Medium', 'Low'];
+  const DAY = 86400000;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const shift = (n) => iso(new Date(today.getTime() + n * DAY));
+
+  // [module, id, task, status, raised N days ago, due in N days, priority]
+  const SEED = [
+    ['PIMS & Utilities', 'PW-101', 'Line AP-111-HSC034-C — GL Review', 'ongoing', 12, 3, 'High'],
+    ['PIMS & Utilities', 'PW-102', 'Special Support Sketch — Unit 101', 'pending', 5, 9, 'Medium'],
+    ['PIMS & Utilities', 'PW-103', 'Clash Re-upload — Job B378 / Unit 102', 'blocked', 21, -4, 'High'],
+    ['PIMS & Utilities', 'PW-104', 'GAD Approval — Job B378', 'active', 8, 6, 'Medium'],
+    ['PIMS & Utilities', 'PW-105', 'ISO Re-issue — P-101-23612-A', 'ongoing', 3, 11, 'Low'],
+    ['PIMS & Utilities', 'PW-106', 'Weld Table Review — AP-111-HSC026-C', 'pending', 15, 1, 'Medium'],
+    ['PIMS & Utilities', 'PW-107', 'MR Sign-off — Job A101 / Unit 101', 'done', 30, -10, 'Low'],
+    ['MTO Consolidation', 'MTO-201', 'Bulk MTO Reconciliation — Job B378', 'pending', 9, 5, 'High'],
+    ['MTO Consolidation', 'MTO-202', 'IPMCS Sync Check — Unit 101', 'ongoing', 2, 7, 'Low'],
+    ['Stress Analysis', 'STR-301', 'Nozzle Load Validation — AP-111-HSC034-C', 'ongoing', 11, 2, 'High'],
+    ['Stress Analysis', 'STR-302', 'Flexibility Run — Job A101 / Unit 102', 'pending', 6, 10, 'Medium'],
+    ['Stress Analysis', 'STR-303', 'Support Re-check — P-101-23612-A', 'blocked', 18, -2, 'High'],
+    ['Stress Analysis', 'STR-304', 'Stress Isometric Sign-off — Unit 111', 'active', 4, 8, 'Medium'],
+    ['Model & Model Review', 'MDL-401', 'Clash Re-review — Job B378 / Unit 102', 'blocked', 25, -6, 'High'],
+    ['Model & Model Review', 'MDL-402', 'Model Freeze Check — Unit 101', 'ongoing', 7, 4, 'Medium'],
+    ['Model & Model Review', 'MDL-403', 'Piping Model QA — Job A101', 'done', 20, -3, 'Low'],
+    ['Coordination — Other Dept.', 'CRD-501', 'Civil Hold Release — Job B378', 'blocked', 28, -9, 'High'],
+    ['Coordination — Other Dept.', 'CRD-502', 'Electrical Routing Clash — Unit 111', 'pending', 10, 3, 'Medium'],
+    ['Coordination — Other Dept.', 'CRD-503', 'Instrumentation Tie-in Review — Unit 101', 'ongoing', 13, 1, 'Medium'],
+    ['Coordination — Other Dept.', 'CRD-504', 'HVAC Interface Sign-off — Job A101', 'active', 1, 14, 'Low'],
+    ['Document Review Portal', 'DRP-601', 'Vendor Drawing Review — Job B378', 'pending', 16, 0, 'High'],
+    ['GAD', 'GAD-701', 'GAD Approval — Job A101 / Unit 101', 'ongoing', 14, 2, 'High'],
+    ['GAD', 'GAD-702', 'GAD Revision Mark-up — Unit 102', 'pending', 4, 9, 'Medium'],
+    ['GAD', 'GAD-703', 'GAD Issue for Construction — Job B378', 'done', 22, -5, 'Medium'],
+    ['Nozzle Orientation', 'NOZ-801', 'Nozzle Orientation Check — AP-111-HSC034-C', 'ongoing', 9, 6, 'Medium'],
+    ['Nozzle Orientation', 'NOZ-802', 'Orientation Mismatch — Job B378 / Unit 102', 'blocked', 19, -3, 'High'],
+    ['Nozzle Orientation', 'NOZ-803', 'Nozzle Orientation Sign-off — Unit 101', 'pending', 3, 12, 'Low'],
+    ['Clip Drawings', 'CLP-901', 'Clip Drawing Issue — Job A101 / Unit 111', 'pending', 8, 4, 'Medium'],
+    ['Clip Drawings', 'CLP-902', 'Clip Drawing Re-check — P-101-23612-A', 'active', 2, 13, 'Low'],
+  ];
+  const tasks = SEED.map(([module, id, task, status, raised, due, priority]) => ({
+    module, id, task, status, priority, raised: shift(-raised), due: shift(due), forwardedTo: '', note: '',
+  }));
+
+  let moduleFilter = '';
+  let search = '';
+  const selected = new Set();
+  const byId = (id) => document.getElementById(id);
+  const body = byId('pwBody');
+  if (!body) return;
+
+  const pendingDays = (t) => Math.max(0, Math.round((today - new Date(t.raised + 'T00:00:00')) / DAY));
+  const fmtDate = (s) => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+  function shown() {
+    const q = search.trim().toLowerCase();
+    return tasks
+      .filter(t => (!moduleFilter || t.module === moduleFilter) &&
+                   (!q || [t.id, t.task, t.module, t.forwardedTo].some(v => String(v).toLowerCase().includes(q))))
+      .sort((a, b) => (CLOSED.has(a.status) - CLOSED.has(b.status)) || (pendingDays(b) - pendingDays(a)));
+  }
+
+  function renderFilters() {
+    const open = (m) => tasks.filter(t => (!m || t.module === m) && !CLOSED.has(t.status)).length;
+    const chip = (m, label) => `<button type="button" class="pw-chip${moduleFilter === m ? ' active' : ''}" data-module="${escHtml(m)}">${escHtml(label)} <b>${open(m)}</b></button>`;
+    byId('pwFilters').innerHTML = chip('', 'All') + Object.keys(PW_MODULES).map(m => chip(m, m)).join('');
+  }
+
+  function render() {
+    renderFilters();
+    const list = shown();
+    body.innerHTML = list.map(t => {
+      const closed = CLOSED.has(t.status);
+      const days = pendingDays(t);
+      const overdue = !closed && t.due < iso(today);
+      const ageCls = closed ? '' : days >= 20 ? ' old' : days >= 10 ? ' aging' : '';
+      const portal = PW_MODULES[t.module] && PW_MODULES[t.module].portal;
+      const name = portal
+        ? `<a class="pw-task-link" href="${escHtml(portal())}" target="_blank" rel="noopener" title="Open in ${escHtml(t.module)}">${escHtml(t.task)}</a>`
+        : `<span class="pw-task-link nolink" title="${escHtml(t.module)} has no portal link yet">${escHtml(t.task)}</span>`;
+      const sub = [`<span class="pw-module">${escHtml(t.module)}</span>`,
+        t.forwardedTo && `forwarded to <b>${escHtml(t.forwardedTo)}</b>`, t.note && escHtml(t.note)].filter(Boolean).join(' · ');
+      const off = closed ? 'disabled' : '';
+      return `<tr data-id="${escHtml(t.id)}" class="${closed ? 'closed' : ''}">
+        <td class="pw-col-check"><input type="checkbox" class="pw-check" ${selected.has(t.id) ? 'checked' : ''} aria-label="Select ${escHtml(t.id)}" /></td>
+        <td class="pw-id">${escHtml(t.id)}</td>
+        <td class="pw-task">${name}<span class="pw-sub">${sub}</span></td>
+        <td><input type="date" class="pw-due${overdue ? ' overdue' : ''}" value="${t.due}" ${off} title="${overdue ? 'Overdue — click to change' : 'Due date — click to change'}" /></td>
+        <td class="pw-days${ageCls}">${closed ? '—' : `${days} <small>${days === 1 ? 'day' : 'days'}</small>`}</td>
+        <td><select class="pw-prio ${t.priority.toLowerCase()}" ${off} aria-label="Priority">${PRIORITY.map(p => `<option${p === t.priority ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
+        <td><span class="ticket-status ${t.status}">${STATUS[t.status]}</span></td>
+        <td class="pw-col-actions">
+          <button type="button" class="pw-act" data-act="forward" ${off} title="Forward to someone">Forward</button>
+          <button type="button" class="pw-act reject" data-act="reject" ${off} title="Reject this task">Reject</button>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="8" class="pw-empty">No tasks match</td></tr>';
+    const open = list.filter(t => !CLOSED.has(t.status)).length;
+    byId('pwCount').textContent = `${plural(list.length, 'task')} shown · ${open} open${selected.size ? ` · ${selected.size} selected` : ''}`;
+    const checks = [...body.querySelectorAll('.pw-check')];
+    byId('pwCheckAll').checked = checks.length > 0 && checks.every(c => c.checked);
+    setRailBadge('pending', tasks.filter(t => t.status === 'blocked').length);
+  }
+
+  const taskOf = (el) => tasks.find(t => t.id === el.closest('tr')?.dataset.id);
+
+  body.addEventListener('change', (e) => {
+    const t = taskOf(e.target); if (!t) return;
+    if (e.target.classList.contains('pw-check')) { e.target.checked ? selected.add(t.id) : selected.delete(t.id); render(); }
+    else if (e.target.classList.contains('pw-due') && e.target.value) { t.due = e.target.value; render(); }
+    else if (e.target.classList.contains('pw-prio')) { t.priority = e.target.value; render(); }
+  });
+  body.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pw-act'); if (!btn) return;
+    const t = taskOf(btn); if (!t) return;
+    openDialog(btn.dataset.act, t);
+  });
+  byId('pwCheckAll').addEventListener('change', (e) => {
+    shown().forEach(t => (e.target.checked ? selected.add(t.id) : selected.delete(t.id)));
+    render();
+  });
+  byId('pwFilters').addEventListener('click', (e) => {
+    const c = e.target.closest('.pw-chip'); if (!c) return;
+    moduleFilter = c.dataset.module; render();
+  });
+  byId('pwSearch').addEventListener('input', (e) => { search = e.target.value; render(); });
+
+  // Mail: opens the mail program with the selected tasks (or all shown)
+  byId('pwMail').addEventListener('click', () => {
+    const list = selected.size ? tasks.filter(t => selected.has(t.id)) : shown();
+    const lines = list.map(t => `${t.id}  ${t.task}  [${t.module}] — ${STATUS[t.status]}, due ${fmtDate(t.due)}, ` +
+      `${CLOSED.has(t.status) ? 'closed' : plural(pendingDays(t), 'day') + ' pending'}, priority ${t.priority}`);
+    const subject = `Pending works — ${plural(list.length, 'task')}`;
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+  });
+
+  // Add task / Forward / Reject — one dialog
+  const dlg = byId('pwDialog');
+  let dlgMode = null, dlgTask = null;
+  const field = (label, html) => `<label class="pw-field"><span>${label}</span>${html}</label>`;
+  function openDialog(mode, t) {
+    dlgMode = mode; dlgTask = t || null;
+    byId('pwDialogTitle').textContent = { add: 'Add task', forward: `Forward ${t?.id}`, reject: `Reject ${t?.id}` }[mode];
+    byId('pwDialogOk').textContent = { add: 'Add task', forward: 'Forward', reject: 'Reject' }[mode];
+    byId('pwDialogOk').classList.toggle('danger', mode === 'reject');
+    const taskLine = t ? `<p class="pw-dialog-task">${escHtml(t.task)}</p>` : '';
+    byId('pwDialogFields').innerHTML = {
+      add: field('Task', '<input name="task" required placeholder="e.g. GAD Approval — Job B862 / Unit 101" />') +
+        field('Module', `<select name="module">${Object.keys(PW_MODULES).map(m => `<option>${escHtml(m)}</option>`).join('')}</select>`) +
+        `<div class="pw-field-row">${field('Due date', `<input type="date" name="due" required value="${shift(7)}" />`)}` +
+        `${field('Priority', `<select name="priority">${PRIORITY.map(p => `<option${p === 'Medium' ? ' selected' : ''}>${p}</option>`).join('')}</select>`)}</div>` +
+        field('Assign to (employee ID, optional)', '<input name="assignee" placeholder="e.g. A157" />'),
+      forward: taskLine + field('Forward to (employee ID)', '<input name="to" required placeholder="e.g. A157" />') +
+        field('Note (optional)', '<input name="note" placeholder="What should they do?" />'),
+      reject: taskLine + field('Reason', '<input name="reason" required placeholder="Why is it rejected?" />'),
+    }[mode];
+    dlg.showModal();
+    dlg.querySelector('input')?.focus();
+  }
+  byId('pwDialogCancel').addEventListener('click', () => dlg.close());
+  byId('pwDialogForm').addEventListener('submit', (e) => {
+    const f = new FormData(e.target);
+    if (dlgMode === 'add') {
+      const module = f.get('module'), prefix = PW_MODULES[module].prefix;
+      const nums = tasks.filter(t => t.id.startsWith(prefix + '-')).map(t => Number(t.id.split('-')[1]) || 0);
+      tasks.push({ module, id: `${prefix}-${Math.max(0, ...nums) + 1}`, task: String(f.get('task')).trim(), status: 'pending',
+                   priority: f.get('priority'), raised: iso(today), due: f.get('due'),
+                   forwardedTo: String(f.get('assignee') || '').trim().toUpperCase(), note: '' });
+    } else if (dlgMode === 'forward' && dlgTask) {
+      dlgTask.forwardedTo = String(f.get('to')).trim().toUpperCase();
+      dlgTask.note = String(f.get('note') || '').trim();
+    } else if (dlgMode === 'reject' && dlgTask) {
+      dlgTask.status = 'rejected';
+      dlgTask.note = `rejected: ${String(f.get('reason')).trim()}`;
+      selected.delete(dlgTask.id);
+    }
+    render();
+  });
+  byId('pwAdd').addEventListener('click', () => openDialog('add'));
+
+  render();
 })();
 
 // ─── LAUNCH APP ───────────────────────────────
