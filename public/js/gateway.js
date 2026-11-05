@@ -701,6 +701,25 @@ document.querySelectorAll('#pmSwitch button').forEach(b => b.addEventListener('c
 
 renderProjectMilestones(DEMO_MILESTONES);
 
+// Progress from PPMS (inside the milestones card): scheduled vs achieved %.
+// DEMO values until PPMS is connected.
+function renderPpmsProgress({ scheduled, achieved, asOf }) {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const width = (id, v) => { const el = document.getElementById(id); if (el) el.style.width = (v == null ? 0 : Math.max(0, Math.min(100, v))) + '%'; };
+  set('pmPpmsSched', scheduled == null ? '—' : `${scheduled}%`);
+  set('pmPpmsAch', achieved == null ? '—' : `${achieved}%`);
+  width('pmPpmsSchedFill', scheduled); width('pmPpmsAchFill', achieved);
+  set('pmPpmsAsof', asOf ? `as of ${asOf}` : '');
+  const v = document.getElementById('pmPpmsVar');
+  if (!v) return;
+  if (scheduled == null || achieved == null) { v.textContent = ''; v.className = 'pm-ppms-var'; return; }
+  const d = achieved - scheduled;
+  v.className = 'pm-ppms-var ' + (d < -2 ? 'behind' : d > 2 ? 'ahead' : 'ontrack');
+  v.textContent = d < -2 ? `${-d}% behind` : d > 2 ? `${d}% ahead` : 'on track';
+}
+
+renderPpmsProgress({ scheduled: 72, achieved: 64, asOf: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) });
+
 // ─── PROGRESS SUMMARY — DEMO DATA REVEAL ──────
 // Arbitrary illustrative numbers, not a real feed. Populated 2s after load
 // so the mosaic reads as a working dashboard for presentation purposes —
@@ -769,8 +788,6 @@ function setBarChart(tileId, values, captionId, captionText) {
 }
 
 function revealDemoData() {
-  const asOfToday = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  setGauge('kpi-ppms-progress', 64, 238.8, '14/22', 'completed', 'kpi-ppms-caption', `${asOfToday} · 64% complete`);
   setGauge('kpi-special-support', 64, 226.2, '9/14', 'issued', 'kpi-special-support-caption', '64% issued');
   setGauge('kpi-gad', 72, 226.2, '18/25', 'issued', 'kpi-gad-caption', '72% issued');
   setGauge('kpi-nozzle', 91, 226.2, '42/46', 'issued', 'kpi-nozzle-caption', '91% issued');

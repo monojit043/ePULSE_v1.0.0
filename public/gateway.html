@@ -386,6 +386,25 @@
                   <div class="pm-scroll">
                     <div class="pm-track" id="pmTrack"></div>
                   </div>
+                  <!-- Progress from PPMS — scheduled vs achieved (gateway.js renderPpmsProgress) -->
+                  <div class="pm-ppms" id="pmPpms">
+                    <div class="pm-ppms-head">
+                      <span class="pm-ppms-title">Progress from PPMS</span>
+                      <span class="kpi-tile-badge">EXTERNAL</span>
+                      <span class="pm-ppms-asof" id="pmPpmsAsof"></span>
+                    </div>
+                    <div class="pm-ppms-part sched">
+                      <span class="pm-ppms-label">Scheduled progress</span>
+                      <div class="pm-ppms-bar"><div class="pm-ppms-fill" id="pmPpmsSchedFill"></div></div>
+                      <span class="pm-ppms-val" id="pmPpmsSched">—</span>
+                    </div>
+                    <div class="pm-ppms-part ach">
+                      <span class="pm-ppms-label">Achieved</span>
+                      <div class="pm-ppms-bar"><div class="pm-ppms-fill" id="pmPpmsAchFill"></div></div>
+                      <span class="pm-ppms-val" id="pmPpmsAch">—</span>
+                    </div>
+                    <span class="pm-ppms-var" id="pmPpmsVar"></span>
+                  </div>
                 </div>
 
                 <!-- KPI sections — Isometrics / Stress / MTO / Equipment. Cards are
@@ -694,23 +713,6 @@
                         </div>
                       </div>
                     </div>
-                  </div>
-
-                  <!-- Progress from PPMS — gauge -->
-                  <div class="kpi-tile kpi-tile--gauge-sm span-4" id="kpi-ppms-progress">
-                    <div class="kpi-tile-head">
-                      <span class="kpi-tile-label">Progress from PPMS</span>
-                      <span class="kpi-tile-badge">EXTERNAL</span>
-                    </div>
-                    <div class="kpi-gauge-wrap sm">
-                      <svg viewBox="0 0 100 100">
-                        <circle class="kpi-ring-track" cx="50" cy="50" r="38" stroke-width="9" />
-                        <circle class="kpi-ring-sweep" cx="50" cy="50" r="38" stroke-width="9"
-                          stroke-dasharray="22 216" />
-                      </svg>
-                      <div class="kpi-gauge-value sm">—<small>completed</small></div>
-                    </div>
-                    <span class="kpi-caption" id="kpi-ppms-caption">Awaiting data feed…</span>
                   </div>
 
                   <!-- Other Departments Hold — wide horizontal skeleton bars -->
