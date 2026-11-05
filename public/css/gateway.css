@@ -1293,26 +1293,6 @@ body {
 .span-8  { grid-column: span 8; }
 .span-12 { grid-column: span 12; }
 
-/* KPI sections (Isometrics / Stress / MTO / Equipment + the holding area):
-   a title, then the section's own 12-column .kpi-mosaic */
-.kpi-section { margin-bottom: 28px; }
-.kpi-section-title {
-  display: flex; align-items: center; gap: 10px;
-  margin: 0 0 12px;
-  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-  letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted);
-}
-.kpi-section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-.kpi-section-note { font-weight: 400; letter-spacing: 0.4px; text-transform: none; opacity: 0.8; }
-.kpi-section-empty {
-  grid-column: 1 / -1;
-  border: 1px dashed var(--border); border-radius: 6px;
-  padding: 18px; text-align: center;
-  font-size: 12px; color: var(--text-muted);
-}
-.kpi-mosaic:has(> .kpi-tile, > .kpi-row) > .kpi-section-empty { display: none; }
-.kpi-section--holding { opacity: 0.75; }
-
 /* Flex row for same-size cards — any count distributes evenly and wraps
    cleanly, so adding a card never has to fight the 12-column span math. */
 .kpi-row { display: flex; flex-wrap: wrap; gap: 14px; }
