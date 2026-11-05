@@ -371,7 +371,12 @@
                   <div class="pm-head">
                     <span class="pm-title">Project Milestones</span>
                     <span class="kpi-tile-badge" id="pmBadge">DEMO · NOT CONNECTED</span>
-                    <span class="pm-legend">
+                    <!-- Temporary: compare the two designs; the one not kept is removed with this switch -->
+                    <span class="pm-switch" id="pmSwitch">
+                      <button type="button" data-style="timeline">Timeline</button>
+                      <button type="button" data-style="journey">Journey</button>
+                    </span>
+                    <span class="pm-legend" id="pmLegend">
                       <span><i class="pm-dot done"></i>Achieved</span>
                       <span><i class="pm-dot due"></i>Upcoming</span>
                       <span><i class="pm-dot today"></i>Today</span>

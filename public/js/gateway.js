@@ -635,10 +635,21 @@ const DEMO_MILESTONES = [
   { name: '90% model review',      date: '2026-11-20' },
 ];
 
+// Two designs are being compared (switch in the card head, kept per browser):
+// 'timeline' — thin axis with dots; 'journey' — next-milestone panel + gradient road.
+const PM_STYLE_KEY = 'gateway.pmStyle';
+let pmStyle = 'journey';
+try { if (localStorage.getItem(PM_STYLE_KEY) === 'timeline') pmStyle = 'timeline'; } catch (_) {}
+let pmMilestones = [];
+
 function renderProjectMilestones(milestones) {
+  pmMilestones = milestones || [];
   const track = document.getElementById('pmTrack');
-  if (!track) return;
-  const list = (milestones || []).filter(m => m && m.date).map(m => ({ ...m, t: new Date(m.date + 'T00:00:00') }))
+  const card = document.getElementById('projectMilestones');
+  if (!track || !card) return;
+  card.classList.toggle('journey', pmStyle === 'journey');
+  document.querySelectorAll('#pmSwitch button').forEach(b => b.classList.toggle('active', b.dataset.style === pmStyle));
+  const list = pmMilestones.filter(m => m && m.date).map(m => ({ ...m, t: new Date(m.date + 'T00:00:00') }))
     .filter(m => !isNaN(m.t)).sort((a, b) => a.t - b.t);
   if (!list.length) { track.innerHTML = '<div class="pm-empty">No milestones for this project yet</div>'; return; }
 
@@ -649,7 +660,52 @@ function renderProjectMilestones(milestones) {
   const span = end - start;
   const pos = (d) => ((d - start) / span * 100).toFixed(2) + '%';
   const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const g = { list, today, start, end, pos, fmt };
+  track.innerHTML = pmStyle === 'journey' ? journeyHtml(g) : timelineHtml(g);
+}
 
+function journeyHtml({ list, today, start, end, pos, fmt }) {
+  const DAY = 86400000;
+  const done = list.filter(m => m.t <= today);
+  const next = list.find(m => m.t > today);
+  const days = next ? Math.round((next.t - today) / DAY) : 0;
+  const planStart = list[0].t, planEnd = list[list.length - 1].t;
+  const elapsed = planEnd > planStart ? Math.min(100, Math.max(0, Math.round((today - planStart) / (planEnd - planStart) * 100))) : 100;
+
+  const panel = `<div class="pmj-next">
+      <span class="pmj-kicker">${next ? 'Next milestone' : 'All milestones achieved'}</span>
+      <span class="pmj-name">${escHtml(next ? next.name : list[list.length - 1].name)}</span>
+      <span class="pmj-when">${next ? `in <b>${days}</b> day${days === 1 ? '' : 's'} · ${fmt(next.t)}` : `achieved ${fmt(list[list.length - 1].t)}`}</span>
+      <span class="pmj-segs">${list.map(m => `<i class="${m.t <= today ? 'on' : ''}"></i>`).join('')}</span>
+      <span class="pmj-meta"><span>${done.length} of ${list.length} achieved</span><span>${elapsed}% of plan elapsed</span></span>
+    </div>`;
+
+  let road = '';
+  // quarter bands behind the road
+  for (let q = new Date(start.getFullYear(), Math.floor(start.getMonth() / 3) * 3, 1); q < end; ) {
+    const qEnd = new Date(q.getFullYear(), q.getMonth() + 3, 1);
+    const a = Math.max(q, start), b = Math.min(qEnd, end);
+    const wide = (b - a) / (end - start) > 0.07;   // a sliver of a quarter gets no label
+    road += `<div class="pmj-band" style="left:${pos(a)};width:calc(${pos(b)} - ${pos(a)})">${wide ? `<span>Q${q.getMonth() / 3 + 1} ${q.getFullYear()}</span>` : ''}</div>`;
+    q = qEnd;
+  }
+  road += `<div class="pmj-line"></div><div class="pmj-fill" style="width:${pos(today)}"></div>`;
+  for (let d = new Date(start.getFullYear(), start.getMonth() + 1, 1); d < end; d.setMonth(d.getMonth() + 1)) {
+    road += `<span class="pmj-month" style="left:${pos(d)}">${d.toLocaleDateString('en-GB', { month: 'short' })}</span>`;
+  }
+  list.forEach((m, i) => {
+    const state = m.t <= today ? 'done' : (m === next ? 'next' : 'due');
+    const sub = state === 'next' ? `in ${days} day${days === 1 ? '' : 's'}` : fmt(m.t);
+    road += `<div class="pmj-ms ${state} ${i % 2 ? 'down' : 'up'}" style="left:${pos(m.t)}" title="${escHtml(m.name)} — ${fmt(m.t)}">
+      <span class="pmj-node">${state === 'done' ? '✓' : i + 1}</span>
+      <span class="pmj-chip"><b>${escHtml(m.name)}</b><small>${sub}</small></span>
+    </div>`;
+  });
+  road += `<div class="pmj-today" style="left:${pos(today)}"><span>Today</span><i></i></div>`;
+  return panel + `<div class="pmj-road">${road}</div>`;
+}
+
+function timelineHtml({ list, today, start, end, pos, fmt }) {
   let html = '<div class="pm-axis"></div>';
   const lastDone = list.filter(m => m.t <= today).pop();
   if (lastDone) html += `<div class="pm-axis-done" style="width:${pos(lastDone.t)}"></div>`;
@@ -665,8 +721,14 @@ function renderProjectMilestones(milestones) {
       <span class="pm-ms-label"><span class="pm-ms-name">${escHtml(m.name)}</span><span class="pm-ms-date">${fmt(m.t)}</span></span>
     </div>`;
   });
-  track.innerHTML = html;
+  return html;
 }
+
+document.querySelectorAll('#pmSwitch button').forEach(b => b.addEventListener('click', () => {
+  pmStyle = b.dataset.style;
+  try { localStorage.setItem(PM_STYLE_KEY, pmStyle); } catch (_) {}
+  renderProjectMilestones(pmMilestones);
+}));
 
 renderProjectMilestones(DEMO_MILESTONES);
 
