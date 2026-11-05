@@ -670,50 +670,79 @@
                   </div>
                 </section>
 
+                <section class="kpi-section" id="kpi-section-model-review" data-section="model-review">
+                  <h2 class="kpi-section-title">Model Review</h2>
+                  <div class="kpi-mosaic">
+                    <div class="kpi-section-empty">No KPI cards yet</div>
+
+                    <!-- Model Review Status — milestone timeline (done / planned / to-plan) -->
+                    <div class="kpi-tile kpi-tile--milestones span-4" id="kpi-model-review">
+                      <div class="kpi-tile-head">
+                        <span class="kpi-tile-label">Model Review Status</span>
+                        <span class="kpi-tile-badge">13 STATES</span>
+                      </div>
+                      <div class="kpi-milestones">
+                        <div class="kpi-milestone-bar">
+                          <div class="kpi-milestone-seg done"></div>
+                          <div class="kpi-milestone-seg planned"></div>
+                          <div class="kpi-milestone-seg unplanned"></div>
+                        </div>
+                        <div class="kpi-milestone-row">
+                          <span class="kpi-milestone-dot done"></span>
+                          <div class="kpi-milestone-text">
+                            <span class="kpi-milestone-label"><span class="kpi-milestone-pct"
+                                id="kpi-mr-done-pct">—</span> Review done</span>
+                            <span class="kpi-milestone-dates" id="kpi-mr-done-dates">Awaiting data feed…</span>
+                          </div>
+                        </div>
+                        <div class="kpi-milestone-row">
+                          <span class="kpi-milestone-dot planned"></span>
+                          <div class="kpi-milestone-text">
+                            <span class="kpi-milestone-label"><span class="kpi-milestone-pct"
+                                id="kpi-mr-planned-pct">—</span> Planned</span>
+                            <span class="kpi-milestone-dates" id="kpi-mr-planned-dates">Awaiting data feed…</span>
+                          </div>
+                        </div>
+                        <div class="kpi-milestone-row">
+                          <span class="kpi-milestone-dot unplanned"></span>
+                          <div class="kpi-milestone-text">
+                            <span class="kpi-milestone-label"><span class="kpi-milestone-pct"
+                                id="kpi-mr-unplanned-pct">—</span> Still to be planned</span>
+                            <span class="kpi-milestone-dates" id="kpi-mr-unplanned-dates">Awaiting data feed…</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Model Review Preparation — readiness for the next model review -->
+                    <div class="kpi-tile kpi-tile--hbars span-4" id="kpi-mr-prep">
+                      <div class="kpi-tile-head">
+                        <span class="kpi-tile-label">Model Review Preparation</span>
+                        <span class="kpi-tile-badge">NEXT REVIEW</span>
+                      </div>
+                      <div class="kpi-modelled-summary">
+                        <span class="kpi-modelled-frac" id="kpi-mrp-next">—</span>
+                        <span class="kpi-modelled-sub" id="kpi-mrp-date">next review</span>
+                      </div>
+                      <div class="kpi-hbars">
+                        <div class="kpi-hbar-row">
+                          <span class="kpi-hbar-label">Readiness</span>
+                          <div class="kpi-hbar-track">
+                            <div class="kpi-hbar-fill" id="kpi-mrp-fill"></div>
+                          </div>
+                          <span class="kpi-hbar-count" id="kpi-mrp-pct">—</span>
+                        </div>
+                      </div>
+                      <span class="kpi-caption" id="kpi-mrp-caption">Awaiting data feed…</span>
+                    </div>
+                  </div>
+                </section>
+
                 <!-- Holding area — the earlier demo cards not placed in a section yet.
                      Each moves up into its section when it is connected (or dropped). -->
                 <section class="kpi-section kpi-section--holding" id="kpi-section-unplaced">
                   <h2 class="kpi-section-title">Not placed yet <span class="kpi-section-note">demo data — not connected</span></h2>
                 <div class="kpi-mosaic">
-
-                  <!-- Model Review Status — milestone timeline (done / planned / to-plan) -->
-                  <div class="kpi-tile kpi-tile--milestones span-4" id="kpi-model-review">
-                    <div class="kpi-tile-head">
-                      <span class="kpi-tile-label">Model Review Status</span>
-                      <span class="kpi-tile-badge">13 STATES</span>
-                    </div>
-                    <div class="kpi-milestones">
-                      <div class="kpi-milestone-bar">
-                        <div class="kpi-milestone-seg done"></div>
-                        <div class="kpi-milestone-seg planned"></div>
-                        <div class="kpi-milestone-seg unplanned"></div>
-                      </div>
-                      <div class="kpi-milestone-row">
-                        <span class="kpi-milestone-dot done"></span>
-                        <div class="kpi-milestone-text">
-                          <span class="kpi-milestone-label"><span class="kpi-milestone-pct"
-                              id="kpi-mr-done-pct">—</span> Review done</span>
-                          <span class="kpi-milestone-dates" id="kpi-mr-done-dates">Awaiting data feed…</span>
-                        </div>
-                      </div>
-                      <div class="kpi-milestone-row">
-                        <span class="kpi-milestone-dot planned"></span>
-                        <div class="kpi-milestone-text">
-                          <span class="kpi-milestone-label"><span class="kpi-milestone-pct"
-                              id="kpi-mr-planned-pct">—</span> Planned</span>
-                          <span class="kpi-milestone-dates" id="kpi-mr-planned-dates">Awaiting data feed…</span>
-                        </div>
-                      </div>
-                      <div class="kpi-milestone-row">
-                        <span class="kpi-milestone-dot unplanned"></span>
-                        <div class="kpi-milestone-text">
-                          <span class="kpi-milestone-label"><span class="kpi-milestone-pct"
-                              id="kpi-mr-unplanned-pct">—</span> Still to be planned</span>
-                          <span class="kpi-milestone-dates" id="kpi-mr-unplanned-dates">Awaiting data feed…</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
 
                   <!-- Other Departments Hold — wide horizontal skeleton bars -->
                   <div class="kpi-tile kpi-tile--hbars span-12" id="kpi-dept-hold">
