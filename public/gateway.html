@@ -339,23 +339,21 @@
                         id="heroGreetName">there</span>! <span class="hero-wave">👋</span></h1>
                     <p class="hero-sub" id="viewHeroSub">Here's what's happening with your projects today.</p>
                   </div>
-                  <!-- Project/Unit filters — static placeholder (no real project list
-                         wired up), only shown on the Progress view (see gateway.js
-                         setView). Genuinely disabled, not just styled to look inactive —
-                         same discipline as the AI Assistant panel. The "View Project
-                         Dashboard" button that used to sit here was dropped when
-                         compacting this row — it didn't link anywhere real anyway. -->
+                  <!-- Project/Unit filters — live from PIMS (GET /api/dashboard/filters):
+                         the signed-in user's projects and units. Only shown on the Progress
+                         view (see gateway.js setView). The KPIs read the choice as they get
+                         connected (gateway.js dashboardFilter / 'dashboard-filter' event). -->
                   <div class="hero-filters active" id="heroFilters">
                     <label class="hero-filter">
                       <span class="hero-filter-label">Project</span>
-                      <select class="hero-filter-select" disabled title="Not connected yet">
-                        <option>All Projects</option>
+                      <select class="hero-filter-select" id="dashProject" disabled title="Loading projects…">
+                        <option value="">All Projects</option>
                       </select>
                     </label>
                     <label class="hero-filter">
                       <span class="hero-filter-label">Unit</span>
-                      <select class="hero-filter-select" disabled title="Not connected yet">
-                        <option>All Units</option>
+                      <select class="hero-filter-select" id="dashUnit" disabled title="Choose a project first">
+                        <option value="">All Units</option>
                       </select>
                     </label>
                   </div>

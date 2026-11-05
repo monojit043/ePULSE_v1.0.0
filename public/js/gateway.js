@@ -551,6 +551,78 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// ─── PROGRESS SUMMARY — PROJECT / UNIT FILTERS (live from PIMS) ──
+// GET /api/dashboard/filters → the signed-in user's projects and units.
+// The choice is kept per browser (localStorage) and announced as a
+// 'dashboard-filter' event on document — each KPI, once connected to real
+// data, reads dashboardFilter and reloads on that event.
+const dashboardFilter = { projectId: '', unitNo: '' };
+const DASH_FILTER_KEY = 'gateway.dashboardFilter';
+let dashProjects = [];
+
+function fillDashUnits() {
+  const unitSel = document.getElementById('dashUnit');
+  const project = dashProjects.find(p => p.id === dashboardFilter.projectId);
+  unitSel.innerHTML = '<option value="">All Units</option>' + (project ? project.units.map(u =>
+    `<option value="${escHtml(u.unitNo)}">${escHtml(u.unitNo)}${u.name ? ' — ' + escHtml(u.name) : ''}</option>`).join('') : '');
+  if (!project || !project.units.some(u => u.unitNo === dashboardFilter.unitNo)) dashboardFilter.unitNo = '';
+  unitSel.value = dashboardFilter.unitNo;
+  unitSel.disabled = !project;
+  unitSel.title = project ? 'Unit' : 'Choose a project first';
+}
+
+function onDashFilterChange() {
+  try { localStorage.setItem(DASH_FILTER_KEY, JSON.stringify(dashboardFilter)); } catch (_) {}
+  document.dispatchEvent(new CustomEvent('dashboard-filter', { detail: { ...dashboardFilter } }));
+}
+
+async function loadDashboardFilters() {
+  const projSel = document.getElementById('dashProject');
+  const unitSel = document.getElementById('dashUnit');
+  if (!projSel || !unitSel) return;
+  try {
+    const res = await fetch('/api/dashboard/filters');
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.message || 'failed');
+    dashProjects = data.projects || [];
+  } catch (_) {
+    projSel.title = 'Projects could not be read from PIMS';
+    return;
+  }
+  if (!dashProjects.length) {
+    projSel.innerHTML = '<option value="">No projects assigned</option>';
+    projSel.title = 'You hold no role on any PIMS project';
+    return;
+  }
+  projSel.innerHTML = '<option value="">All Projects</option>' + dashProjects.map(p =>
+    `<option value="${escHtml(p.id)}">${escHtml(p.id)}${p.name ? ' — ' + escHtml(p.name) : ''}</option>`).join('');
+  try {
+    const saved = JSON.parse(localStorage.getItem(DASH_FILTER_KEY) || 'null');
+    if (saved && dashProjects.some(p => p.id === saved.projectId)) {
+      dashboardFilter.projectId = saved.projectId;
+      dashboardFilter.unitNo = saved.unitNo || '';
+    }
+  } catch (_) {}
+  projSel.value = dashboardFilter.projectId;
+  projSel.disabled = false;
+  projSel.title = 'Project';
+  fillDashUnits();
+
+  projSel.addEventListener('change', () => {
+    dashboardFilter.projectId = projSel.value;
+    dashboardFilter.unitNo = '';
+    fillDashUnits();
+    onDashFilterChange();
+  });
+  unitSel.addEventListener('change', () => {
+    dashboardFilter.unitNo = unitSel.value;
+    onDashFilterChange();
+  });
+  onDashFilterChange();
+}
+
+loadDashboardFilters();
+
 // ─── PROGRESS SUMMARY — DEMO DATA REVEAL ──────
 // Arbitrary illustrative numbers, not a real feed. Populated 2s after load
 // so the mosaic reads as a working dashboard for presentation purposes —

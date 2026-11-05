@@ -18,6 +18,7 @@ const gadRoutes          = require("./routes/gadRoutes");
 const masterUnitRoutes   = require("./routes/masterUnitRoutes");
 const pidRoutes          = require("./routes/pidRoutes");
 const pipingLineListRoutes = require("./routes/pipingLineListRoutes");
+const dashboardRoutes    = require("./routes/dashboardRoutes");
 
 const app = express();
 
@@ -74,6 +75,7 @@ app.use("/api", gadRoutes);
 app.use("/api", masterUnitRoutes);
 app.use("/api", pidRoutes);
 app.use("/api", pipingLineListRoutes);
+app.use("/api", dashboardRoutes);
 
 // ---------- HEALTH CHECK ----------
 app.get("/api/health", (req, res) => res.json({ status: "OK", db: "PostgreSQL" }));
