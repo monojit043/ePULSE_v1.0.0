@@ -388,47 +388,6 @@ function setRailBadge(view, count) {
   setRailBadge('monitoring', riskCount);
 })();
 
-// ─── STATUS STRIP → KPI TILE CLICK-THROUGH ────
-// Clicking a status chip scrolls its matching KPI card into view and gives
-// it a brief highlight, so the at-a-glance strip doubles as a jump-to-detail
-// index instead of being purely read-only. Chips only ever render inside
-// the Progress Summary view, so the target tile is always in the DOM and
-// (once that view is active) visible — no view-switch needed here.
-(function () {
-  const CHIP_TARGETS = {
-    'iso-issued':      'kpi-iso-issued',
-    'model-review':    'kpi-model-review',
-    'line-modelling':  'kpi-line-modelling',
-    'ppms':            'kpi-ppms-progress',
-    'special-support': 'kpi-special-support',
-    'gad':              'kpi-gad',
-    'nozzle':           'kpi-nozzle',
-    'clip-drawings':    'kpi-clip-drawings',
-    'mds':              'kpi-mds-availability',
-    'vendor-drawings':  'kpi-vendor-drawings',
-    'mr-released':      'kpi-mr-released',
-    'dept-hold':        'kpi-dept-hold',
-  };
-
-  document.querySelectorAll('.status-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const targetId = CHIP_TARGETS[chip.dataset.metric];
-      const target = targetId && document.getElementById(targetId);
-      if (!target) return;
-
-      if (typeof window.__setGatewayView === 'function') window.__setGatewayView('progress');
-
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      target.classList.remove('kpi-tile-flash');
-      // Force reflow so re-triggering the animation on a second click of the
-      // same chip restarts it instead of being a no-op (class already set).
-      void target.offsetWidth;
-      target.classList.add('kpi-tile-flash');
-      setTimeout(() => target.classList.remove('kpi-tile-flash'), 1100);
-    });
-  });
-})();
-
 // ─── LAUNCH APP ───────────────────────────────
 // Every module (including PIMS itself) opens in a new tab — the Gateway
 // stays open in the original tab so it acts as a persistent launcher. The
@@ -792,63 +751,6 @@ function setStackedBars(tileId, buckets) {
   });
 }
 
-// STATUS_RULES: placeholder thresholds only — tune once real per-metric
-// targets are agreed with the GL/HOD. Percent metrics: >=75 good, 50-74
-// watch, <50 risk. "dept-hold" is a count where lower is better, so its
-// scale is inverted (see setStatusStrip). Delete this + setStatusStrip()
-// + #statusStrip in gateway.html/gateway.css to fully revert the strip.
-function classifyPercent(pct) {
-  if (pct >= 75) return 'good';
-  if (pct >= 50) return 'watch';
-  return 'risk';
-}
-
-function setStatusStrip() {
-  // iso-issued/line-modelling/ppms/gad/nozzle/clip-drawings are promoted to
-  // the .kpi-highlight-row cards above — see setHighlightCards(). Everything
-  // else, including model-review, stays in this flat chip strip.
-  const metrics = [
-    ['model-review',    '30%', classifyPercent(30)],
-    ['special-support', '64%', classifyPercent(64)],
-    ['mds',             '74%', classifyPercent(74)],
-    ['vendor-drawings', '47%', classifyPercent(47)],
-    ['mr-released',     '61%', classifyPercent(61)],
-    ['dept-hold',       '30',  30 >= 30 ? 'risk' : (30 >= 15 ? 'watch' : 'good')],
-  ];
-  metrics.forEach(([key, text, status]) => {
-    const chip = document.querySelector(`.status-chip[data-metric="${key}"]`);
-    if (!chip) return;
-    chip.setAttribute('data-status', status);
-    chip.querySelector('.status-chip-value').textContent = text;
-  });
-}
-
-// Highlight cards — same 6 metrics/values already used elsewhere on this
-// page (iso-issued/line-modelling/gad/nozzle captions, ppms gauge), just
-// paired here with a fraction + a trend delta for the card layout. The
-// deltas are the same kind of arbitrary illustrative numbers as the rest of
-// revealDemoData() — not a real week-over-week comparison.
-function setHighlightCards() {
-  const cards = [
-    ['iso-issued',     '77%', '86 of 112', 'up', '12%'],
-    ['line-modelling', '65%', '493/755',   'up', '8%'],
-    ['ppms',           '64%', '14/22',     'up', '14%'],
-    ['gad',            '72%', '18/25',     'up', '9%'],
-    ['nozzle',         '91%', '42/46',     'up', '18%'],
-    ['clip-drawings',  '58%', '67/115',    'up', '4%'],
-  ];
-  cards.forEach(([key, pct, frac, dir, delta]) => {
-    const valueEl = document.getElementById(`hl-${key}-value`);
-    const subEl = document.getElementById(`hl-${key}-sub`);
-    if (valueEl) valueEl.textContent = pct;
-    if (subEl) {
-      const arrow = dir === 'up' ? '↑' : '↓';
-      const cls = dir === 'up' ? 'trend-up' : 'trend-down';
-      subEl.innerHTML = `${frac} <span class="${cls}">${arrow} ${delta}</span>`;
-    }
-  });
-}
-
 function setBarChart(tileId, values, captionId, captionText) {
   const max = Math.max(...values);
   document.querySelectorAll(`#${tileId} .bar-col`).forEach((col, i) => {
@@ -867,8 +769,6 @@ function setBarChart(tileId, values, captionId, captionText) {
 }
 
 function revealDemoData() {
-  setStatusStrip();
-  setHighlightCards();
   const asOfToday = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   setGauge('kpi-ppms-progress', 64, 238.8, '14/22', 'completed', 'kpi-ppms-caption', `${asOfToday} · 64% complete`);
   setGauge('kpi-special-support', 64, 226.2, '9/14', 'issued', 'kpi-special-support-caption', '64% issued');
