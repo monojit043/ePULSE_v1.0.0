@@ -636,7 +636,7 @@ const DEMO_MILESTONES = [
 ];
 
 // Two designs are being compared (switch in the card head, kept per browser):
-// 'journey'  — next-milestone panel + gradient road;
+// 'journey'  — a simple gradient road with the milestones on it;
 // 'calendar' — the plan's year(s) as month calendars + an agenda list.
 const PM_STYLE_KEY = 'gateway.pmStyle';
 let pmStyle = 'journey';
@@ -667,44 +667,20 @@ function renderProjectMilestones(milestones) {
 }
 
 function journeyHtml({ list, today, start, end, pos, fmt }) {
-  const DAY = 86400000;
-  const done = list.filter(m => m.t <= today);
   const next = list.find(m => m.t > today);
-  const days = next ? Math.round((next.t - today) / DAY) : 0;
-  const planStart = list[0].t, planEnd = list[list.length - 1].t;
-  const elapsed = planEnd > planStart ? Math.min(100, Math.max(0, Math.round((today - planStart) / (planEnd - planStart) * 100))) : 100;
-
-  const panel = `<div class="pmj-next">
-      <span class="pmj-kicker">${next ? 'Next milestone' : 'All milestones achieved'}</span>
-      <span class="pmj-name">${escHtml(next ? next.name : list[list.length - 1].name)}</span>
-      <span class="pmj-when">${next ? `in <b>${days}</b> day${days === 1 ? '' : 's'} · ${fmt(next.t)}` : `achieved ${fmt(list[list.length - 1].t)}`}</span>
-      <span class="pmj-segs">${list.map(m => `<i class="${m.t <= today ? 'on' : ''}"></i>`).join('')}</span>
-      <span class="pmj-meta"><span>${done.length} of ${list.length} achieved</span><span>${elapsed}% of plan elapsed</span></span>
-    </div>`;
-
-  let road = '';
-  // quarter bands behind the road
-  for (let q = new Date(start.getFullYear(), Math.floor(start.getMonth() / 3) * 3, 1); q < end; ) {
-    const qEnd = new Date(q.getFullYear(), q.getMonth() + 3, 1);
-    const a = Math.max(q, start), b = Math.min(qEnd, end);
-    const wide = (b - a) / (end - start) > 0.07;   // a sliver of a quarter gets no label
-    road += `<div class="pmj-band" style="left:${pos(a)};width:calc(${pos(b)} - ${pos(a)})">${wide ? `<span>Q${q.getMonth() / 3 + 1} ${q.getFullYear()}</span>` : ''}</div>`;
-    q = qEnd;
-  }
-  road += `<div class="pmj-line"></div><div class="pmj-fill" style="width:${pos(today)}"></div>`;
+  let road = `<div class="pmj-line"></div><div class="pmj-fill" style="width:${pos(today)}"></div>`;
   for (let d = new Date(start.getFullYear(), start.getMonth() + 1, 1); d < end; d.setMonth(d.getMonth() + 1)) {
     road += `<span class="pmj-month" style="left:${pos(d)}">${d.toLocaleDateString('en-GB', { month: 'short' })}</span>`;
   }
   list.forEach((m, i) => {
     const state = m.t <= today ? 'done' : (m === next ? 'next' : 'due');
-    const sub = state === 'next' ? `in ${days} day${days === 1 ? '' : 's'}` : fmt(m.t);
+    const sub = state === 'next' ? `${fmt(m.t)} · ${pmRelative(m.t, today)}` : fmt(m.t);
     road += `<div class="pmj-ms ${state} ${i % 2 ? 'down' : 'up'}" style="left:${pos(m.t)}" title="${escHtml(m.name)} — ${fmt(m.t)}">
       <span class="pmj-node">${state === 'done' ? '✓' : i + 1}</span>
-      <span class="pmj-chip"><b>${escHtml(m.name)}</b><small>${sub}</small></span>
+      <span class="pmj-label"><b>${escHtml(m.name)}</b><small>${sub}</small></span>
     </div>`;
   });
-  road += `<div class="pmj-today" style="left:${pos(today)}"><span>Today</span><i></i></div>`;
-  return panel + `<div class="pmj-road">${road}</div>`;
+  return road + `<div class="pmj-today" style="left:${pos(today)}"><span>Today</span><i></i></div>`;
 }
 
 // "in 14 days" / "achieved 7 months ago"
