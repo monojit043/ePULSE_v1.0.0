@@ -363,6 +363,25 @@
 
               <div class="view-panel active" id="view-progress" data-view="progress">
 
+                <!-- Project Milestones — calendar timeline of the project's achievements
+                     (project initiated, layout apex, 30 / 60 / 90 % model review, …):
+                     months along the axis, one marker per milestone, today's line.
+                     Drawn by gateway.js renderProjectMilestones(); demo list until connected. -->
+                <div class="pm-card" id="projectMilestones">
+                  <div class="pm-head">
+                    <span class="pm-title">Project Milestones</span>
+                    <span class="kpi-tile-badge" id="pmBadge">DEMO · NOT CONNECTED</span>
+                    <span class="pm-legend">
+                      <span><i class="pm-dot done"></i>Achieved</span>
+                      <span><i class="pm-dot due"></i>Upcoming</span>
+                      <span><i class="pm-dot today"></i>Today</span>
+                    </span>
+                  </div>
+                  <div class="pm-scroll">
+                    <div class="pm-track" id="pmTrack"></div>
+                  </div>
+                </div>
+
                 <!-- Highlight cards — the 6 headline metrics, promoted out of the
                      old flat status-strip into bigger cards with icon + fraction +
                      trend delta (matching the reference dashboard). Values/deltas

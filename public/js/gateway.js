@@ -622,6 +622,54 @@ async function loadDashboardFilters() {
 
 loadDashboardFilters();
 
+// ─── PROJECT MILESTONES — calendar timeline ───
+// milestones: [{ name, date: 'YYYY-MM-DD' }]. A milestone dated today or
+// earlier is drawn as achieved. The axis runs from the month before the first
+// milestone to the month after the last (and always includes today).
+// DEMO list below until it is connected to real project dates.
+const DEMO_MILESTONES = [
+  { name: 'Project initiated',     date: '2026-01-05' },
+  { name: 'Layout apex',           date: '2026-03-16' },
+  { name: '30% model review',      date: '2026-04-18' },
+  { name: '60% model review',      date: '2026-07-24' },
+  { name: '90% model review',      date: '2026-11-20' },
+];
+
+function renderProjectMilestones(milestones) {
+  const track = document.getElementById('pmTrack');
+  if (!track) return;
+  const list = (milestones || []).filter(m => m && m.date).map(m => ({ ...m, t: new Date(m.date + 'T00:00:00') }))
+    .filter(m => !isNaN(m.t)).sort((a, b) => a.t - b.t);
+  if (!list.length) { track.innerHTML = '<div class="pm-empty">No milestones for this project yet</div>'; return; }
+
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const first = new Date(Math.min(list[0].t, today)), last = new Date(Math.max(list[list.length - 1].t, today));
+  const start = new Date(first.getFullYear(), first.getMonth() - 1, 1);
+  const end = new Date(last.getFullYear(), last.getMonth() + 2, 1);
+  const span = end - start;
+  const pos = (d) => ((d - start) / span * 100).toFixed(2) + '%';
+  const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  let html = '<div class="pm-axis"></div>';
+  const lastDone = list.filter(m => m.t <= today).pop();
+  if (lastDone) html += `<div class="pm-axis-done" style="width:${pos(lastDone.t)}"></div>`;
+  for (let d = new Date(start.getFullYear(), start.getMonth() + 1, 1); d < end; d.setMonth(d.getMonth() + 1)) {
+    html += `<span class="pm-month" style="left:${pos(d)}">${d.toLocaleDateString('en-GB', { month: 'short' })}</span>`;
+    if (d.getMonth() === 0) html += `<span class="pm-year" style="left:${pos(d)}">${d.getFullYear()}</span>`;
+  }
+  html += `<div class="pm-today" style="left:${pos(today)}"><span>Today</span></div>`;
+  list.forEach((m, i) => {
+    const cls = [m.t <= today ? 'done' : 'due', i % 2 ? 'down' : 'up'].join(' ');
+    html += `<div class="pm-ms ${cls}" style="left:${pos(m.t)}" title="${escHtml(m.name)} — ${fmt(m.t)}">
+      <span class="pm-ms-stem"></span><span class="pm-ms-dot"></span>
+      <span class="pm-ms-label"><span class="pm-ms-name">${escHtml(m.name)}</span><span class="pm-ms-date">${fmt(m.t)}</span></span>
+    </div>`;
+  });
+  track.innerHTML = html;
+}
+
+renderProjectMilestones(DEMO_MILESTONES);
+
 // ─── PROGRESS SUMMARY — DEMO DATA REVEAL ──────
 // Arbitrary illustrative numbers, not a real feed. Populated 2s after load
 // so the mosaic reads as a working dashboard for presentation purposes —
