@@ -475,6 +475,39 @@
                       class="status-chip-label">Dept. Holds</span><span class="status-chip-value">—</span></div>
                 </div>
 
+                <!-- KPI sections — Isometrics / Stress / MTO / Equipment. Cards are
+                     placed into a section's .kpi-mosaic one at a time (existing ones
+                     moved from the holding area below, or new ones); an empty section
+                     shows its .kpi-section-empty note (hidden by CSS once it has a card). -->
+                <section class="kpi-section" id="kpi-section-isometrics" data-section="isometrics">
+                  <h2 class="kpi-section-title">Isometrics</h2>
+                  <div class="kpi-mosaic">
+                    <div class="kpi-section-empty">No KPI cards yet</div>
+                  </div>
+                </section>
+                <section class="kpi-section" id="kpi-section-stress" data-section="stress">
+                  <h2 class="kpi-section-title">Stress</h2>
+                  <div class="kpi-mosaic">
+                    <div class="kpi-section-empty">No KPI cards yet</div>
+                  </div>
+                </section>
+                <section class="kpi-section" id="kpi-section-mto" data-section="mto">
+                  <h2 class="kpi-section-title">MTO</h2>
+                  <div class="kpi-mosaic">
+                    <div class="kpi-section-empty">No KPI cards yet</div>
+                  </div>
+                </section>
+                <section class="kpi-section" id="kpi-section-equipment" data-section="equipment">
+                  <h2 class="kpi-section-title">Equipment</h2>
+                  <div class="kpi-mosaic">
+                    <div class="kpi-section-empty">No KPI cards yet</div>
+                  </div>
+                </section>
+
+                <!-- Holding area — the earlier demo cards not placed in a section yet.
+                     Each moves up into its section when it is connected (or dropped). -->
+                <section class="kpi-section kpi-section--holding" id="kpi-section-unplaced">
+                  <h2 class="kpi-section-title">Not placed yet <span class="kpi-section-note">demo data — not connected</span></h2>
                 <div class="kpi-mosaic">
 
                   <!-- ISO Issued / Total ISO — revision-wise bar chart -->
@@ -782,6 +815,8 @@
                   </div>
 
                 </div>
+                </section>
+                <!-- /holding area -->
 
               </div>
               <!-- /view-progress -->
