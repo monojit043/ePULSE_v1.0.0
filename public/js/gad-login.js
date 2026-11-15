@@ -67,6 +67,20 @@ form.addEventListener('submit', async (e) => {
             body: JSON.stringify({ employeeId, password })
         });
         const data = await res.json();
+        // Another person is signed in on this browser: never replaced silently — sign them out first
+        if (res.status === 409) {
+            showError(data.message);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = 'Sign out ' + (data.signedInAs || '');
+            btn.style.cssText = 'display:block;margin-top:8px;padding:4px 10px;cursor:pointer;font:inherit;';
+            btn.addEventListener('click', async () => {
+                try { await fetch('/api/logout', { method: 'POST' }); } catch (_) {}
+                showError('Signed out. Now sign in with your own Employee ID.');
+            });
+            errText.appendChild(btn);
+            return;
+        }
         if (!res.ok || !data.success) return showError(data.message || 'Invalid credentials. Please try again.');
         window.location.replace(GAD_HOME);
     } catch {

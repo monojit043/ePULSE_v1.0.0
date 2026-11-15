@@ -16,6 +16,17 @@ async function login(req, res) {
   }
   if (!user) return res.status(401).json({ success: false, message: "Invalid Employee ID or Password" });
 
+  // Another person already signed in on this browser (here or in any module) is never
+  // replaced silently: they sign out first.
+  const current = sso.currentUserId(req);
+  if (current && current.toUpperCase() !== String(user.id).toUpperCase()) {
+    return res.status(409).json({
+      success: false,
+      signedInAs: current,
+      message: `${current} is signed in on this browser. Sign out first, then sign in as ${String(user.id).toUpperCase()}.`,
+    });
+  }
+
   // Roles stored here are refreshed live from PC-2 on every API request (middleware/auth.js → refreshLiveUser)
   req.session.user = user;
   sso.setCookie(res, user.id); // single sign-on: MRCS and other modules recognise this sign-in
@@ -35,9 +46,16 @@ function me(req, res) {
   res.json(req.session.user);
 }
 
+// Who is signed in on this browser right now (shared cookie) — the pages compare it with
+// the person they show, whenever the tab is shown again (js/session-guard.js)
+function whoami(req, res) {
+  res.set("Cache-Control", "no-store");
+  res.json({ employeeId: sso.currentUserId(req) || null });
+}
+
 // Passwords are owned by the employee master DB (eil_employees on PC-2), not ePULSE.
 function changePassword(req, res) {
   res.status(403).json({ message: 'Passwords are managed centrally. Please change your password in PIMS.' });
 }
 
-module.exports = { login, logout, me, changePassword };
+module.exports = { login, logout, me, whoami, changePassword };

@@ -79,6 +79,12 @@ form.addEventListener('submit', async (e) => {
     });
     const data = await res.json();
 
+    // Another person is signed in on this browser: never replaced silently — sign them out first
+    if (res.status === 409) {
+      showError(data.message);
+      offerSignOut(errorText, data.signedInAs, () => showError('Signed out. Now sign in with your own Employee ID.'));
+      return;
+    }
     if (!res.ok || !data.success) {
       showError(data.message || 'Invalid credentials. Please try again.');
       return;
@@ -89,6 +95,19 @@ form.addEventListener('submit', async (e) => {
     showError('Unable to reach server. Check your connection.');
   }
 });
+
+// "Sign out <ID>" button under a 409 message (signs that person out of every module)
+function offerSignOut(container, who, after) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Sign out ' + (who || '');
+  btn.style.cssText = 'display:block;margin-top:8px;padding:4px 10px;cursor:pointer;font:inherit;';
+  btn.addEventListener('click', async () => {
+    try { await fetch('/api/logout', { method: 'POST' }); } catch (_) {}
+    after();
+  });
+  container.appendChild(btn);
+}
 
 // Already signed in (here, or in MRCS via single sign-on) → straight to the gateway
 fetch('/api/me')

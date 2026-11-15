@@ -8,7 +8,7 @@ const sso = require("../utils/sso");
 //  2. Their HOD / SGL / roles are re-read live from PC-2, so role changes in PIMS
 //     apply immediately. A user deactivated in eil_employees is signed out.
 async function refreshLiveUser(req, res, next) {
-  if (req.path === "/login" || req.path === "/logout") return next();
+  if (req.path === "/login" || req.path === "/logout" || req.path === "/whoami") return next();
 
   const ssoId = sso.currentUserId(req);
   if (!ssoId) {
