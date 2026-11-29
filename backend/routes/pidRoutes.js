@@ -6,6 +6,7 @@ const { requireLogin, requireAnyRole } = require("../middleware/auth");
 const ctrl = require("../controllers/pidIndexController");
 const docCtrl = require("../controllers/pidDocumentController");
 const consolCtrl = require("../controllers/pidConsolidationController");
+const commentCtrl = require("../controllers/pidCommentController");
 
 // Declaring/managing P&IDs (Master Index + Document Upload) is a GL / ISO
 // Manager tool only — requireAnyRole already covers the auth check (401 if
@@ -64,5 +65,12 @@ router.post("/pid/documents/upload", requirePidAccess, (req, res, next) => {
   });
 });
 router.post("/pid/documents/:id/resolve", requirePidAccess, docCtrl.resolvePendingDocument);
+
+// P&ID comments — anyone signed in views and adds; the author may withdraw their own
+router.get("/pid/comments/counts", requireLogin, commentCtrl.commentCounts);
+router.get("/pid/comments/report", requireLogin, commentCtrl.commentsReport);
+router.get("/pid/master-index/:id/comments", requireLogin, commentCtrl.listComments);
+router.post("/pid/master-index/:id/comments", requireLogin, commentCtrl.addComment);
+router.delete("/pid/comments/:id", requireLogin, commentCtrl.withdrawComment);
 
 module.exports = router;

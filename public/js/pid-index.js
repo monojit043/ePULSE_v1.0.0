@@ -1,4 +1,5 @@
-let _scope = [];
+let _scope = [];            // every Job/Unit in the dropdowns (managed + viewable)
+let _manageScope = [];      // Job/Units this person manages (GL / ISO Manager); empty for everyone else
 let _pickedFiles = [];       // index files, PDF and/or Excel (Import tab)
 let _previewed = [];         // [{ file, data }] from the last preview
 let _pickedDocFiles = [];    // PDF files (Upload Documents tab)
@@ -22,6 +23,26 @@ async function init() {
     const histBtn = e.target.closest('.pmi-hist-btn');
     if (histBtn) return pmiOpenHistory(Number(histBtn.dataset.id), histBtn.dataset.name);
   });
+  document.getElementById('pvThead').addEventListener('click', onSortClick);
+  ['pvTbody', 'pmiTbody'].forEach((id) => document.getElementById(id).addEventListener('click', (e) => {
+    const a = e.target.closest('a.pv-name, a.pmi-open-link');
+    if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const tr = a.closest('tr');
+    const btn = tr && tr.querySelector('.pmi-hist-btn');
+    if (!btn) return;
+    e.preventDefault();
+    pdfvOpen(id === 'pvTbody' ? 'pv' : 'pmi', Number(btn.dataset.id));
+  }));
+  pdfvSetup();
+  document.getElementById('pmiThead').addEventListener('click', onSortClick);
+  document.getElementById('pvTbody').addEventListener('click', (e) => {
+    const histBtn = e.target.closest('.pmi-hist-btn');
+    if (histBtn) return pmiOpenHistory(Number(histBtn.dataset.id), histBtn.dataset.name);
+  });
+  document.querySelectorAll('.pg-nav-item').forEach((b) => b.addEventListener('click', () => pgSetView(b.dataset.view)));
+  let startView = 'view';
+  try { if (location.hash === '#upload' || localStorage.getItem('pid.view') === 'manage') startView = 'manage'; } catch (_) {}
+  pgSetView(startView);
   document.getElementById('histBody').addEventListener('click', (e) => {
     const resolveBtn = e.target.closest('.pmi-resolve-btn');
     if (resolveBtn) return pmiResolvePending(Number(resolveBtn.dataset.id), resolveBtn.dataset.action);
@@ -36,16 +57,38 @@ async function init() {
 // indexes list show. Upload Documents doesn't need it: the filename alone
 // determines Job/Unit/name, checked server-side against the Master Index.
 
+// One page for everyone (the old read-only "P&IDs" page is merged in here):
+// - units this person manages (GL / ISO Manager, /api/pid/scope, 403 for others)
+//   get the Import / Add / Upload tools, Retire and pending-review Accept/Reject;
+// - every unit that has P&IDs (/api/pid/master-index/with-status, open to anyone
+//   signed in) can be picked to view its P&IDs, revisions and history.
 async function loadScope() {
   try {
     const r = await fetch('/api/pid/scope');
-    const data = await r.json();
-    if (!data.ok) throw new Error(data.error || 'Failed to load scope');
-    _scope = data.scope || [];
+    const data = r.ok ? await r.json() : { ok: false };
+    _manageScope = data.ok ? (data.scope || []) : [];
   } catch (e) {
     console.error('loadScope error:', e);
-    _scope = [];
+    _manageScope = [];
   }
+  let viewable = [];
+  try {
+    const r = await fetch('/api/pid/master-index/with-status?status=active');
+    const data = await r.json();
+    viewable = data.ok ? (data.rows || []) : [];
+  } catch (e) {
+    console.error('load viewable P&IDs error:', e);
+  }
+  const jobNames = new Map(_manageScope.map((s) => [s.job_no, s.job_name]));
+  const units = new Map();
+  _manageScope.forEach((s) => units.set(s.job_no + '|' + s.unit_no, { job_no: s.job_no, job_name: s.job_name, unit_no: s.unit_no }));
+  viewable.forEach((r) => {
+    const k = r.job_no + '|' + r.unit_no;
+    if (!units.has(k)) units.set(k, { job_no: r.job_no, job_name: jobNames.get(r.job_no) || '', unit_no: r.unit_no });
+  });
+  _scope = [...units.values()].sort((a, b) => String(a.job_no).localeCompare(String(b.job_no))
+    || String(a.unit_no).localeCompare(String(b.unit_no), undefined, { numeric: true }));
+  document.body.classList.toggle('pmi-manager', _manageScope.length > 0);
   const sel = document.getElementById('jobSel');
   const seen = new Set();
   sel.innerHTML = '<option value="">— select —</option>';
@@ -54,7 +97,7 @@ async function loadScope() {
     seen.add(row.job_no);
     const opt = document.createElement('option');
     opt.value = row.job_no;
-    opt.textContent = `${row.job_no} — ${row.job_name}`;
+    opt.textContent = row.job_name ? `${row.job_no} — ${row.job_name}` : row.job_no;
     sel.appendChild(opt);
   });
   sel.addEventListener('change', onJobChange);
@@ -85,7 +128,14 @@ function onJobChange() {
   onScopeChange();
 }
 
+// The selected Job/Unit is one this person manages (the tools act on it)
+function canManageSelected() {
+  const { jobNo, unitNo } = selectedScope();
+  return !!jobNo && !!unitNo && _manageScope.some((s) => s.job_no === jobNo && String(s.unit_no) === String(unitNo));
+}
+
 function onScopeChange() {
+  document.body.classList.toggle('pmi-can-manage', canManageSelected());
   resetImportPreview();
   checkImportReady();
   pmiOnNameInput();
@@ -216,7 +266,7 @@ function resetImportPreview() {
 function checkImportReady() {
   const jobSel = document.getElementById('jobSel');
   const unitSel = document.getElementById('unitSel');
-  document.getElementById('importBtn').disabled = !(jobSel.value && unitSel.value && _pickedFiles.length);
+  document.getElementById('importBtn').disabled = !(jobSel.value && unitSel.value && _pickedFiles.length && canManageSelected());
 }
 
 function pmiClearImport() {
@@ -462,6 +512,9 @@ function pmiOnNameInput() {
   } else if (!jobSel || !unitSel) {
     preview.className = 'pmi-parse-preview ok';
     preview.innerHTML = `Job <b>${escHtml(parsed.jobNo)}</b> · Unit <b>${escHtml(parsed.unitNo)}</b> · Serial <b>${escHtml(parsed.serialNo)}</b> — select a Job/Unit above to confirm`;
+  } else if (!canManageSelected()) {
+    preview.className = 'pmi-parse-preview bad';
+    preview.innerHTML = 'You can add rows only on units where you are GL / ISO Manager — not ' + escHtml(jobSel) + '/' + escHtml(unitSel);
   } else if (parsed.jobNo !== jobSel || parsed.unitNo !== unitSel) {
     preview.className = 'pmi-parse-preview bad';
     preview.innerHTML = `⚠ Name is for Job <b>${escHtml(parsed.jobNo)}</b> / Unit <b>${escHtml(parsed.unitNo)}</b>, but you selected ${escHtml(jobSel)}/${escHtml(unitSel)}`;
@@ -708,7 +761,166 @@ function pmiSetStatusFilter(status, btn) {
   _statusFilter = status;
   document.querySelectorAll('#statusSeg .seg-btn').forEach((b) => b.classList.remove('active'));
   btn.classList.add('active');
-  pmiLoadTable();
+  pmiRenderTable();
+}
+
+// ── Views: "P&IDs" (uploaded P&IDs, everyone) | "Index & Upload" (GL / ISO Manager) ──
+const PG_VIEWS = {
+  view:   { title: 'P&amp;IDs', sub: 'Uploaded P&amp;IDs of the selected Job and Unit — click a name to open the PDF, History for older revisions.' },
+  manage: { title: 'Index &amp; Upload', sub: 'Import the P&amp;ID index, add a row, upload P&amp;ID revisions, retire P&amp;IDs — on units where you are GL / ISO Manager.' },
+};
+function pgSetView(view) {
+  if (!PG_VIEWS[view]) view = 'view';
+  document.querySelectorAll('.pg-nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelectorAll('.pg-view').forEach((s) => s.classList.toggle('active', s.id === 'view-' + view));
+  document.getElementById('pgTitle').innerHTML = PG_VIEWS[view].title;
+  document.getElementById('pgSub').innerHTML = PG_VIEWS[view].sub;
+  try { localStorage.setItem('pid.view', view); } catch (_) {}
+}
+
+// ── P&ID viewer: the drawing inside the page, ← → for previous / next ────
+// Goes through the P&IDs in the order the table shows them (sort + search),
+// skipping any without an uploaded PDF. The PDF is shown by the browser's own
+// PDF viewer (zoom, print, search work as usual).
+const _shown = { pv: [], pmi: [] };
+// The viewer itself (drawing, ← →, comments) is in pid-viewer.js.
+
+// ── Comments: count per P&ID (table column) + Excel report ────────────────
+let _commentCounts = {};
+async function loadCommentCounts() {
+  const { jobNo, unitNo } = selectedScope();
+  if (!jobNo || !unitNo) { _commentCounts = {}; return; }
+  try {
+    const r = await fetch('/api/pid/comments/counts?' + new URLSearchParams({ jobNo, unitNo }));
+    const d = await r.json();
+    _commentCounts = d.ok ? (d.counts || {}) : {};
+  } catch (e) {
+    console.error('comment counts error:', e);
+    _commentCounts = {};
+  }
+}
+// called by pid-viewer.js after a comment is added or withdrawn
+async function pidCommentsChanged() {
+  await loadCommentCounts();
+  pvRender();
+}
+
+function pcrOpen() {
+  const { jobNo, unitNo } = selectedScope();
+  const msg = document.getElementById('pcrMsg');
+  document.getElementById('pcrUnitLbl').textContent = unitNo ? `This unit — ${jobNo} / ${unitNo}` : 'This unit (choose one on the left)';
+  document.getElementById('pcrJobLbl').textContent = jobNo ? `Whole job — ${jobNo}, all units` : 'Whole job (choose one on the left)';
+  document.getElementById('pcrUnit').disabled = !unitNo;
+  if (!unitNo) document.getElementById('pcrJob').checked = true; else document.getElementById('pcrUnit').checked = true;
+  msg.textContent = jobNo ? '' : 'Choose a Job on the left first.';
+  document.getElementById('pcrDownload').disabled = !jobNo;
+  document.getElementById('pcrOverlay').classList.add('open');
+}
+function pcrClose() { document.getElementById('pcrOverlay').classList.remove('open'); }
+function pcrDownload() {
+  const { jobNo, unitNo } = selectedScope();
+  if (!jobNo) return;
+  const qs = new URLSearchParams({ jobNo });
+  if (document.getElementById('pcrUnit').checked && unitNo) qs.set('unitNo', unitNo);
+  const cat = document.getElementById('pcrCat').value;
+  if (cat) qs.set('category', cat);
+  window.location.href = '/api/pid/comments/report?' + qs.toString();
+  pcrClose();
+}
+
+// ── Sortable columns: click a header to sort, click again to reverse ──────
+// Revisions sort like the server (backend/utils/pidRevisionOrder.js): A–Z, then 0, 1, 2 …
+// Empty values ("Not uploaded", "—") always go last, whichever direction.
+const _sort = { pv: { key: null, dir: 1 }, pmi: { key: null, dir: 1 } };
+function revOrder(v) {
+  const s = String(v == null ? '' : v).trim().toUpperCase();
+  if (/^[A-Z]$/.test(s)) return s.charCodeAt(0) - 64;
+  if (/^\d+$/.test(s)) return 100 + parseInt(s, 10);
+  return s ? 10000 : null;
+}
+const dateOrder = (v) => (v ? Date.parse(v) || null : null);
+const PV_SORT = {
+  name: (r) => r.pid_name, desc: (r) => r.description, rev: (r) => revOrder(r.current_rev_label),
+  uploaded: (r) => dateOrder(r.current_uploaded_at), zone: (r) => r.zone,
+  comments: (r) => _commentCounts[r.id] || null,
+};
+const PMI_SORT = {
+  name: (r) => r.pid_name, desc: (r) => r.description, job: (r) => r.job_no, unit: (r) => r.unit_no,
+  idxrev: (r) => revOrder(r.index_rev), uprev: (r) => revOrder(r.current_rev_label),
+  status: (r) => r.status, created: (r) => r.created_by_name || r.created_by,
+};
+function sortRows(rows, table, getters) {
+  const s = _sort[table];
+  const get = s.key && getters[s.key];
+  if (!get) return rows;
+  return rows.slice().sort((a, b) => {
+    const x = get(a), y = get(b);
+    const ex = x == null || x === '', ey = y == null || y === '';
+    if (ex || ey) return ex === ey ? 0 : ex ? 1 : -1;
+    const c = typeof x === 'number' && typeof y === 'number' ? x - y
+      : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
+    return c * s.dir;
+  });
+}
+function thSort(table, key, label, title) {
+  const s = _sort[table];
+  const on = s.key === key;
+  return `<th class="th-sort${on ? ' on' : ''}" data-table="${table}" data-sort="${key}" title="${title ? title + ' — ' : ''}Click to sort">${label}<span class="th-arrow">${on ? (s.dir > 0 ? '▲' : '▼') : '↕'}</span></th>`;
+}
+function onSortClick(e) {
+  const th = e.target.closest('th.th-sort');
+  if (!th) return;
+  const s = _sort[th.dataset.table];
+  if (s.key === th.dataset.sort) s.dir = -s.dir; else { s.key = th.dataset.sort; s.dir = 1; }
+  if (th.dataset.table === 'pv') pvRender(); else pmiRenderTable();
+}
+
+// P&IDs view: the active P&IDs of the unit that have an uploaded (current) PDF;
+// the tick box adds the ones still waiting for their PDF.
+function pvRender() {
+  const thead = document.getElementById('pvThead');
+  const tbody = document.getElementById('pvTbody');
+  if (!thead || !tbody) return;
+  const { jobNo, unitNo } = selectedScope();
+  const showAll = document.getElementById('pvAll').checked;
+  const q = document.getElementById('pvSearch').value.trim().toLowerCase();
+  const active = _allRows.filter((r) => r.status === 'active');
+  const rows = active
+    .filter((r) => showAll || r.current_doc_id)
+    .filter((r) => !q || [r.pid_name, r.description, r.zone].some((v) => (v || '').toLowerCase().includes(q)));
+  if (!rows.length) {
+    const [title, text] = !jobNo || !unitNo
+      ? ['Select a Job and Unit', 'Choose them on the left to see the uploaded P&amp;IDs.']
+      : q ? ['No P&amp;IDs match your search', '']
+      : ['No P&amp;IDs uploaded yet', `${escHtml(jobNo)} / ${escHtml(unitNo)} has ${active.length} P&amp;ID${active.length === 1 ? '' : 's'} in the index, none uploaded yet.`];
+    thead.innerHTML = '<tr><th style="border:none;"></th></tr>';
+    tbody.innerHTML = `<tr><td><div class="empty-state" style="padding:2.5rem;"><h3 style="font-size:15px;">${title}</h3><p>${text}</p></div></td></tr>`;
+    return;
+  }
+  thead.innerHTML = `<tr>${thSort('pv', 'name', 'P&amp;ID')}${thSort('pv', 'desc', 'Description')}${thSort('pv', 'rev', 'Revision')}`
+    + `${thSort('pv', 'uploaded', 'Uploaded on')}${thSort('pv', 'zone', 'Zone')}${thSort('pv', 'comments', 'Comments')}<th></th></tr>`;
+  _shown.pv = sortRows(rows, 'pv', PV_SORT);
+  tbody.innerHTML = _shown.pv.map((r) => {
+    const name = r.current_file_path
+      ? `<a class="pv-name" href="/uploads/${escHtml(r.current_file_path)}" target="_blank" rel="noopener" title="Open the PDF">${escHtml(r.pid_name)}</a>`
+      : `<span class="pv-plain">${escHtml(r.pid_name)}</span>`;
+    const rev = r.current_rev_label
+      ? `<span class="pmi-rev-chip">Rev ${escHtml(r.current_rev_label)}</span>`
+      : '<span class="pmi-rev-chip none">Not uploaded</span>';
+    const diff = r.index_rev && r.current_rev_label && String(r.index_rev).toUpperCase() !== String(r.current_rev_label).toUpperCase()
+      ? `<span class="pmi-rev-diff" title="The index says Rev ${escHtml(r.index_rev)}">index Rev ${escHtml(r.index_rev)}</span>` : '';
+    const pending = r.pending_count > 0 ? `<span class="pmi-pending-chip" title="Waiting for review — see History">${r.pending_count} pending</span>` : '';
+    const when = r.current_uploaded_at ? new Date(r.current_uploaded_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+    return `<tr${r.current_doc_id ? '' : ' class="pv-off"'}>
+      <td>${name}</td>
+      <td class="pmi-desc">${escHtml(r.description || '')}</td>
+      <td>${rev}${diff}${pending}</td>
+      <td class="pmi-muted">${when}</td>
+      <td class="pmi-muted">${escHtml(r.zone || '—')}</td>
+      <td>${_commentCounts[r.id] ? `<span class="pv-ccount" title="${_commentCounts[r.id]} comment(s) — open the P&amp;ID to see them">💬 ${_commentCounts[r.id]}</span>` : '<span class="pmi-muted">—</span>'}</td>
+      <td><button class="btn btn-outline btn-sm pmi-hist-btn" data-id="${r.id}" data-name="${escHtml(r.pid_name)}">History</button></td>
+    </tr>`;
+  }).join('');
 }
 
 // Only the P&IDs of the Job / Unit selected above (like the Uploaded indexes list) — nothing until both are chosen
@@ -724,8 +936,7 @@ async function pmiLoadTable() {
     _allRows = [];
   } else {
     try {
-      const qs = new URLSearchParams({ jobNo, unitNo });
-      if (_statusFilter) qs.set('status', _statusFilter);
+      const qs = new URLSearchParams({ jobNo, unitNo });   // every status; each view filters
       const r = await fetch('/api/pid/master-index/with-status?' + qs.toString());
       const data = await r.json();
       if (req !== _tableRequest) return;   // the selection changed while this was loading
@@ -735,21 +946,20 @@ async function pmiLoadTable() {
       _allRows = [];
     }
   }
+  if (req !== _tableRequest) return;
+  await loadCommentCounts();
+  if (req !== _tableRequest) return;
   pmiRenderTable();
+  pvRender();
   updateTopBadge();
 }
 
 function updateTopBadge() {
   const badge = document.getElementById('topBadge');
-  const uploaded = _allRows.filter((r) => r.current_doc_id).length;
+  const active = _allRows.filter((r) => r.status === 'active');
+  const uploaded = active.filter((r) => r.current_doc_id).length;
   const { jobNo, unitNo } = selectedScope();
-  if (!jobNo || !unitNo) {
-    badge.textContent = 'Select Job / Unit';
-  } else if (_statusFilter === 'retired') {
-    badge.textContent = `${_allRows.length} Retired`;
-  } else {
-    badge.textContent = `${uploaded} / ${_allRows.length} Uploaded`;
-  }
+  badge.textContent = !jobNo || !unitNo ? 'Select Job / Unit' : `${uploaded} uploaded of ${active.length} in the index`;
 }
 
 function pmiRenderTable() {
@@ -757,7 +967,8 @@ function pmiRenderTable() {
   const thead = document.getElementById('pmiThead');
   const tbody = document.getElementById('pmiTbody');
 
-  const filtered = _allRows.filter((r) => {
+  const statusRows = _allRows.filter((r) => !_statusFilter || r.status === _statusFilter);
+  const filtered = statusRows.filter((r) => {
     if (!q) return true;
     return [r.pid_name, r.job_no, r.unit_no, r.zone, r.description].some((v) => (v || '').toLowerCase().includes(q));
   });
@@ -766,8 +977,8 @@ function pmiRenderTable() {
     const { jobNo, unitNo } = selectedScope();
     const [title, text] = !jobNo || !unitNo
       ? ['Select a Job No. and Unit No.', 'Choose them on the left to see that unit\'s P&amp;IDs.']
-      : ['No P&amp;IDs found', _allRows.length ? 'No rows match your search.'
-          : `No ${_statusFilter === 'retired' ? 'retired ' : _statusFilter === 'active' ? 'active ' : ''}P&amp;IDs for ${escHtml(jobNo)} / ${escHtml(unitNo)} yet — import an index or add a row on the left.`];
+      : ['No P&amp;IDs found', statusRows.length ? 'No rows match your search.'
+          : `No ${_statusFilter === 'retired' ? 'retired ' : _statusFilter === 'active' ? 'active ' : ''}P&amp;IDs for ${escHtml(jobNo)} / ${escHtml(unitNo)} yet${canManageSelected() ? ' — import an index or add a row on the left' : ''}.`];
     thead.innerHTML = '<tr><th style="border:none;"></th></tr>';
     tbody.innerHTML = `<tr><td><div class="empty-state" style="padding:2.5rem;">
         <h3 style="font-size:15px;">${title}</h3>
@@ -776,13 +987,13 @@ function pmiRenderTable() {
     return;
   }
 
-  thead.innerHTML = `<tr>
-    <th>P&amp;ID Name</th><th>Description</th><th>Job No</th><th>Unit No</th>
-    <th title="Latest revision per the Process P&amp;ID index">Index Rev</th><th>Uploaded Rev</th>
-    <th>Status</th><th>Created By</th><th></th>
-  </tr>`;
+  thead.innerHTML = `<tr>${thSort('pmi', 'name', 'P&amp;ID Name')}${thSort('pmi', 'desc', 'Description')}`
+    + `${thSort('pmi', 'job', 'Job No')}${thSort('pmi', 'unit', 'Unit No')}`
+    + `${thSort('pmi', 'idxrev', 'Index Rev', 'Latest revision per the Process P&amp;ID index')}${thSort('pmi', 'uprev', 'Uploaded Rev')}`
+    + `${thSort('pmi', 'status', 'Status')}${thSort('pmi', 'created', 'Created By')}<th></th></tr>`;
 
-  tbody.innerHTML = filtered.map((r) => {
+  _shown.pmi = sortRows(filtered, 'pmi', PMI_SORT);
+  tbody.innerHTML = _shown.pmi.map((r) => {
     const statusBadge = r.status === 'active'
       ? '<span class="badge badge-green">Active</span>'
       : `<span class="badge badge-gray" title="${escHtml(r.retire_reason || '')}">Retired</span>`;
@@ -801,7 +1012,7 @@ function pmiRenderTable() {
       : '<span class="pmi-muted">—</span>';
     const revDiff = r.index_rev && r.current_rev_label && String(r.index_rev).toUpperCase() !== String(r.current_rev_label).toUpperCase()
       ? `<span class="pmi-rev-diff" title="The uploaded P&amp;ID revision differs from the index">≠ index</span>` : '';
-    const retireBtn = r.status === 'active'
+    const retireBtn = r.status === 'active' && canManageSelected()
       ? `<button class="btn btn-outline btn-sm pmi-retire-btn" data-id="${r.id}" data-name="${escHtml(r.pid_name)}">Retire</button>`
       : '';
     // Name links straight to the current PDF when one exists — clicking opens
@@ -918,6 +1129,9 @@ async function pmiRenderHistory(masterIndexId, pidName) {
         </div>`;
 
         if (d.status !== 'pending_review') return row;
+        if (!canManageSelected()) {
+          return row + '<div class="pmi-pending-detail"><div class="pmi-pending-compare">Waiting for review by the unit\'s GL / ISO Manager.</div></div>';
+        }
 
         // Pending review — show what was declared vs. what the PDF content
         // actually says (or "nothing recognized" for an unrecognized

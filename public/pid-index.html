@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>P&amp;ID Index &amp; Documents — PIMS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <title>P&amp;IDs — PIMS</title>
+  <link rel="icon" type="image/png" href="images/favicon.png?v=2" />
   <link rel="stylesheet" href="css/ll-suite.css"/>
   <style>
     /* ── Two-column layout: entry card left, filter+table right ── */
@@ -121,7 +119,7 @@
       width: 100%; min-height: 70px; resize: vertical; font-family: inherit; font-size: 13px;
       padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; box-sizing: border-box;
     }
-    .pmi-modal-body textarea:focus { outline: none; border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(0,123,255,0.1); }
+    .pmi-modal-body textarea:focus { outline: none; border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(0,94,184,0.1); }
     .pmi-modal-foot { padding: 12px 18px 16px; display: flex; justify-content: flex-end; gap: 8px; }
     .pmi-modal.wide { width: 620px; max-height: 82vh; display: flex; flex-direction: column; }
     .pmi-modal.wide .pmi-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -170,7 +168,7 @@
 
     .pmi-rev-chip {
       font-family: monospace; font-size: 11.5px; font-weight: 700; padding: 2px 8px;
-      border-radius: 100px; background: rgba(0,123,255,0.1); color: var(--blue-600);
+      border-radius: 100px; background: rgba(0,94,184,0.1); color: var(--blue-600);
     }
     .pmi-rev-chip.none { background: var(--gray-100); color: var(--text-muted); font-weight: 500; font-family: inherit; }
     tr.pmi-just-uploaded td { background: #ecfdf5; }
@@ -214,97 +212,304 @@
     }
     .pmi-pending-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
     .pmi-pending-error { font-size: 11.5px; color: #b71c1c; margin-top: 6px; text-align: right; }
+
+    /* ── One page for everyone (the old read-only P&IDs page merged in):
+       the tools show only for GL / ISO Managers (body.pmi-manager, set by
+       pid-index.js from /api/pid/scope); everyone else sees view-only text. ── */
+    .pmi-manage-only { display: none; }
+    body.pmi-manager .pmi-manage-only { display: revert; }
+    body.pmi-manager .two-col.pmi-manage-only { display: grid; }
+    body.pmi-manager .pmi-view-only { display: none; }
+
+    /* ═══ Gateway look (same blue #005EB8, Segoe UI) — page-scoped overrides
+       of ll-suite.css, which other pages keep unchanged ═══ */
+    :root {
+      --blue-900:#003a73; --blue-800:#00478d; --blue-700:#0053a6;
+      --blue-600:#005eb8; --blue-500:#2f7cc9; --blue-300:#8cb6df;
+      --blue-100:#d9e7f4; --blue-50:#eef5fb;
+      --pg-side: rgb(0, 94, 184);
+    }
+    html, body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; }
+    button, input, select, textarea { font-family: inherit; }
+    body { background: #f8fafc; }
+
+    .pg-layout { display: flex; min-height: 100vh; }
+    .pg-side {
+      width: 260px; flex-shrink: 0; background: var(--pg-side); color: #fff;
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .pg-brand { display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px; border-bottom: 1px solid rgba(255,255,255,0.16); }
+    .pg-brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .pg-brand b { display: block; font-size: 15px; font-weight: 600; }
+    .pg-brand small { display: block; font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+    .pg-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.72); padding: 14px 18px 6px; }
+    .pg-nav { display: flex; flex-direction: column; gap: 3px; padding: 0 10px; }
+    .pg-nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: #fff;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .pg-nav-item:hover { background: rgba(255,255,255,0.12); }
+    .pg-nav-item.active { background: rgba(255,255,255,0.2); }
+    .pg-nav-item .pg-ic { width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.14); }
+    .pg-nav-item .pg-ic svg { width: 15px; height: 15px; }
+    .pg-nav-item span.pg-tx { display: flex; flex-direction: column; min-width: 0; }
+    .pg-nav-item small { font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.75); }
+    .pg-nav-item .pg-lock { margin-left: auto; width: 13px; height: 13px; opacity: 0.8; display: none; }
+    body:not(.pmi-manager) .pg-nav-item[data-view="manage"] .pg-lock { display: block; }
+    .pg-scope { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+    .pg-scope label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: rgba(255,255,255,0.8); font-weight: 600; }
+    .pg-scope select { width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.3); background: #fff; color: #1e293b; font-size: 13px; }
+    .pg-scope select:disabled { opacity: 0.7; }
+    .pg-foot { margin-top: auto; padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.16); }
+    .pg-back {
+      display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+      padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.35); background: transparent;
+      color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .pg-back:hover { background: rgba(255,255,255,0.12); }
+
+    .pg-main { flex: 1; min-width: 0; padding: 16px 20px 28px; }
+    .pg-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pg-head h1 { margin: 0; font-size: 22px; font-weight: 600; color: var(--text-primary); }
+    .pg-head .pg-sub { font-size: 12.5px; color: var(--text-muted); flex-basis: 100%; margin-top: -6px; }
+    .pg-badge { font-size: 12px; font-weight: 600; color: var(--blue-600); background: var(--blue-50); border: 1px solid var(--blue-100); border-radius: 12px; padding: 2px 10px; }
+    .pg-access { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+    .pg-view { display: none; }
+    .pg-view.active { display: block; }
+    .two-col { grid-template-columns: 360px 1fr; gap: 1rem; }
+    .entry-card { top: 1rem; }
+
+    /* P&IDs view — uploaded P&IDs */
+    .pv-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pv-tools .search-wrap { flex: 1; min-width: 220px; }
+    .pv-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-secondary); cursor: pointer; white-space: nowrap; }
+    .pv-name { font-weight: 600; color: var(--blue-600); text-decoration: none; }
+    .pv-name:hover { text-decoration: underline; }
+    tr.pv-off td { color: var(--text-muted); }
+    tr.pv-off .pv-plain { font-weight: 600; color: var(--text-muted); }
+    .pv-locked { padding: 2.5rem 1.5rem; text-align: center; color: var(--text-muted); }
+    .pv-locked h3 { font-size: 16px; color: var(--text-primary); margin: 0 0 6px; }
+    /* wide tables scroll inside their card, the page itself never scrolls sideways */
+    .two-col { grid-template-columns: 360px minmax(0, 1fr); }
+    .two-col > * { min-width: 0; }
+    .pg-main .search-row { flex-wrap: wrap; }
+    /* gateway-style light table header (ll-suite has a dark navy one) */
+    .pg-main .data-table thead th { background: #f1f5f9; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border); }
+    .pg-main .data-table tbody tr:hover { background: var(--blue-50); }
+    #pmiTable td:first-child, #pvTable td:first-child { white-space: nowrap; }
+    /* ── P&ID viewer (pid-index.js pdfv*) — the drawing inside the page ── */
+    .pdfv { position: fixed; inset: 0; z-index: 500; display: flex; flex-direction: column; background: #1f2937; }
+    .pdfv[hidden] { display: none; }
+    .pdfv-bar {
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px; outline: none;
+      background: var(--pg-side); color: #fff; flex-shrink: 0;
+    }
+    .pdfv-title { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+    .pdfv-title b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pdfv-title span { font-size: 12px; color: rgba(255,255,255,0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pdfv-pos { font-size: 12.5px; font-weight: 600; background: rgba(255,255,255,0.16); border-radius: 12px; padding: 3px 10px; white-space: nowrap; }
+    .pdfv-btn {
+      display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.35); background: transparent; color: #fff; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .pdfv-btn:hover:not(:disabled) { background: rgba(255,255,255,0.14); }
+    .pdfv-btn:disabled { opacity: 0.35; cursor: default; }
+    .pdfv-btn svg { width: 15px; height: 15px; }
+    .pdfv-stage { flex: 1; min-height: 0; display: flex; }
+    .pdfv-stage iframe { flex: 1; min-width: 0; border: 0; background: #525659; }
+    .pdfv-side {
+      width: 52px; flex-shrink: 0; border: 0; background: #111827; color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pdfv-side svg { width: 28px; height: 28px; }
+    .pdfv-side:hover:not(:disabled) { background: var(--pg-side); }
+    .pdfv-side:disabled { opacity: 0.25; cursor: default; }
+    .pdfv-hint { flex-shrink: 0; padding: 4px 12px; font-size: 11.5px; color: rgba(255,255,255,0.7); background: #111827; text-align: center; }
+    .pdfv-hint kbd { font-family: Consolas, monospace; font-size: 11px; border: 1px solid rgba(255,255,255,0.3); border-radius: 4px; padding: 0 5px; }
+
+    /* ── viewer tools, drawing, comment marks and list ── */
+    .pdfv-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 6px 12px; background: #fff; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .pdfv-group { display: inline-flex; align-items: center; gap: 4px; }
+    .pdfv-tb { height: 30px; min-width: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--text-primary); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .pdfv-tb:hover { border-color: var(--blue-600); color: var(--blue-600); }
+    .pdfv-tb.active { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+    .pdfv-zoom { min-width: 48px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+    .pdfv-modehint { display: none; font-size: 12.5px; font-weight: 600; color: #b45309; }
+    .pdfv[data-mode="pin"] .pdfv-modehint.pin, .pdfv[data-mode="box"] .pdfv-modehint.box { display: inline; }
+    .pdfv-panelbtn { margin-left: auto; }
+    .pdfv-panelbtn b { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 2px; border-radius: 9px; background: var(--blue-50); color: var(--blue-600); }
+    .pdfv-scroll { flex: 1; min-width: 0; overflow: auto; background: #525659; cursor: grab; position: relative; }
+    .pdfv-scroll.panning { cursor: grabbing; }
+    .pdfv[data-mode="pin"] .pdfv-scroll, .pdfv[data-mode="box"] .pdfv-scroll { cursor: crosshair; }
+    .pdfv-pages { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px; width: max-content; min-width: 100%; box-sizing: border-box; }
+    .pdfv-page { position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.4); flex-shrink: 0; }
+    .pdfv-page canvas { display: block; width: 100%; height: 100%; }
+    .pdfv-marks { position: absolute; inset: 0; pointer-events: none; }
+    .pdfv-marks > * { pointer-events: auto; }
+    .pdfv-marks > .ghost { pointer-events: none; }
+    /* links between P&IDs (off-page connector references) */
+    .pdfv-links { position: absolute; inset: 0; }
+    .pdfv-link { position: absolute; border-radius: 3px; background: rgba(0,94,184,0.10); outline: 1.5px solid rgba(0,94,184,0.55); cursor: pointer; }
+    .pdfv-link:hover { background: rgba(0,94,184,0.28); outline-width: 2px; }
+    .pdfv-link.none { outline: 1.5px dashed rgba(100,116,139,0.7); background: rgba(100,116,139,0.08); cursor: help; }
+    .pdfv-link.back { outline: 2.5px solid #d97706; background: rgba(217,119,6,0.22); animation: pdfvBack 0.9s ease-in-out 5; }
+    @keyframes pdfvBack { 50% { background: rgba(217,119,6,0.5); outline-offset: 3px; } }
+    .pdfv.hide-links .pdfv-link:not(:hover):not(.back) { background: transparent; outline-color: transparent; }
+    .pdfv[data-mode="pin"] .pdfv-link, .pdfv[data-mode="box"] .pdfv-link { pointer-events: none; }
+    .pdfv-backbtn { background: #d97706; border-color: #d97706; color: #fff; }
+    .pdfv-backbtn:hover { background: #b45309; color: #fff; border-color: #b45309; }
+    .pdfv-trail { font-size: 12px; color: var(--text-muted); white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+    .pdfv-toast { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 20; background: #1e293b; color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+    .pdfv-toast[hidden] { display: none; }
+    .pdfv-loading { color: #fff; padding: 3rem; font-size: 14px; }
+    .pdfv-loading a { color: #9cc8f2; }
+    .pdfv-pin {
+      position: absolute; transform: translate(-50%, -100%); min-width: 24px; height: 24px; padding: 0 6px;
+      border-radius: 12px 12px 12px 2px; background: #dc2626; color: #fff; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+      cursor: pointer; z-index: 2; user-select: none;
+    }
+    .pdfv-pin.new { background: #d97706; }
+    .pdfv-pin.on { background: var(--blue-600); outline: 3px solid rgba(0,94,184,0.35); z-index: 3; }
+    .pdfv-box { position: absolute; border: 2px dashed #dc2626; background: rgba(220,38,38,0.06); z-index: 1; cursor: pointer; }
+    .pdfv-box.ghost { border-color: #d97706; background: rgba(217,119,6,0.1); pointer-events: none; }
+    .pdfv-box.on { border-color: var(--blue-600); background: rgba(0,94,184,0.08); }
+    .pdfv-form {
+      position: absolute; z-index: 5; width: 300px; margin: 10px 0 0 10px; padding: 10px; background: #fff;
+      border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.3); cursor: default;
+    }
+    .pdfv-form.left { transform: translateX(calc(-100% - 20px)); }
+    .pdfv-form.up { transform: translateY(calc(-100% - 20px)); }
+    .pdfv-form.left.up { transform: translate(calc(-100% - 20px), calc(-100% - 20px)); }
+    .pdfv-form-h { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .pdfv-form select, .pdfv-form textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 13px; margin-bottom: 6px; }
+    .pdfv-form textarea { resize: vertical; min-height: 70px; }
+    .pdfv-f-err { color: #b71c1c; font-size: 12px; min-height: 14px; }
+    .pdfv-f-act { display: flex; justify-content: flex-end; gap: 6px; }
+    .pdfv-f-act button { height: 30px; padding: 0 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #fff; }
+    .pdfv-f-act .pdfv-f-save { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+    .pdfv-panel { width: 320px; flex-shrink: 0; background: #fff; border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+    .pdfv.no-panel .pdfv-panel { display: none; }
+    .pdfv-panel-h { padding: 10px 12px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--border); }
+    .pdfv-list { overflow-y: auto; flex: 1; }
+    .pdfv-empty { padding: 1.5rem 1rem; font-size: 12.5px; color: var(--text-muted); text-align: center; line-height: 1.6; }
+    .pdfv-sub { padding: 8px 12px 4px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); background: var(--gray-50); border-top: 1px solid var(--border); }
+    .pdfv-item { padding: 9px 12px; border-bottom: 1px solid var(--gray-100); cursor: pointer; }
+    .pdfv-item:hover { background: var(--blue-50); }
+    .pdfv-item.on { background: var(--blue-50); box-shadow: inset 3px 0 0 var(--blue-600); }
+    .pdfv-item.old { opacity: 0.75; }
+    .pdfv-item-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pdfv-no { min-width: 22px; height: 20px; padding: 0 5px; border-radius: 10px; background: #dc2626; color: #fff; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .pdfv-item.old .pdfv-no { background: var(--gray-400); }
+    .pdfv-cat { font-size: 11.5px; font-weight: 600; color: var(--blue-600); background: var(--blue-50); border-radius: 6px; padding: 1px 7px; }
+    .pdfv-oldrev, .pdfv-kind { font-size: 11px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 6px; padding: 0 6px; }
+    .pdfv-del { margin-left: auto; border: 0; background: none; color: #b71c1c; font-size: 11.5px; cursor: pointer; padding: 0; }
+    .pdfv-del:hover { text-decoration: underline; }
+    .pdfv-text { font-size: 13px; color: var(--text-primary); margin-top: 5px; white-space: pre-wrap; word-break: break-word; }
+    .pdfv-by { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+    .pv-ccount { font-size: 12px; font-weight: 600; color: var(--blue-600); white-space: nowrap; }
+    .pcr-body { display: flex; flex-direction: column; gap: 8px; }
+    .pcr-opt { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+    .pcr-cat { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
+    .pcr-msg { font-size: 12px; color: #b71c1c; min-height: 14px; }
+
+    /* sortable column headers */
+    .data-table thead th.th-sort { cursor: pointer; user-select: none; }
+    .data-table thead th.th-sort:hover { color: var(--blue-600); }
+    .th-arrow { margin-left: 5px; font-size: 10px; opacity: 0.4; }
+    .th-sort.on { color: var(--blue-600); }
+    .th-sort.on .th-arrow { opacity: 1; }
   </style>
 <script src="/js/session-guard.js"></script>
 </head>
 <body>
-<div class="ll-shell">
+<div class="pg-layout">
 
-  <!-- ═══ TOPBAR ═══ -->
-  <header class="ll-topbar">
-    <a class="ll-topbar-logo" href="gateway.html">
-      <div class="ll-topbar-brand">
-        <span class="ll-topbar-name">PIMS</span>
-        <span class="ll-topbar-sub">Piping Isometrics</span>
-      </div>
-    </a>
-    <div class="ll-topbar-div"></div>
-    <div class="ll-topbar-module">
-      <div class="ll-topbar-module-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="15" y2="11"/>
-        </svg>
-      </div>
-      <span class="ll-topbar-module-name">P&amp;ID Index &amp; Documents</span>
-      <span class="ll-topbar-module-badge" id="topBadge">—</span>
+  <!-- ═══ LEFT SIDEBAR (gateway look) ═══ -->
+  <aside class="pg-side">
+    <div class="pg-brand">
+      <img src="images/eilround.gif" alt="EIL"/>
+      <div><b>P&amp;IDs</b><small>PIMS · Piping Gateway</small></div>
     </div>
-    <div class="ll-topbar-spacer"></div>
-    <button class="ll-back-btn" onclick="window.close()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-      Back to Gateway
-    </button>
-  </header>
-
-  <!-- ═══ BREADCRUMB ═══ -->
-  <div class="ll-breadbar">
-    <span class="ll-bc-item">PIMS</span>
-    <span class="ll-bc-sep">›</span>
-    <span class="ll-bc-item">P&amp;ID</span>
-    <span class="ll-bc-sep">›</span>
-    <span class="ll-bc-curr">Index &amp; Documents</span>
-    <div class="ll-bc-spacer"></div>
-    <div class="ll-bc-tag" title="Declares which P&amp;IDs are expected to exist, and holds their uploaded revisions — PDF content itself isn't parsed or verified yet">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px;">
-        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-      </svg>
-      <span>GL / ISO Manager access</span>
+    <div class="pg-label">Views</div>
+    <nav class="pg-nav">
+      <button type="button" class="pg-nav-item active" data-view="view">
+        <span class="pg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="m13.5 16.5 2 2"/></svg></span>
+        <span class="pg-tx">P&amp;IDs<small>See uploaded P&amp;IDs</small></span>
+      </button>
+      <button type="button" class="pg-nav-item" data-view="manage" title="Import the P&amp;ID index and upload P&amp;ID revisions (GL / ISO Manager)">
+        <span class="pg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+        <span class="pg-tx">Index &amp; Upload<small>Import index, upload P&amp;IDs</small></span>
+        <svg class="pg-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+    </nav>
+    <div class="pg-label">Reports</div>
+    <nav class="pg-nav">
+      <button type="button" class="pg-nav-item" onclick="pcrOpen()" title="Download all recorded P&amp;ID comments as Excel">
+        <span class="pg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>
+        <span class="pg-tx">Comments report<small>P&amp;ID comments as Excel</small></span>
+      </button>
+    </nav>
+    <div class="pg-label">Job and Unit</div>
+    <div class="pg-scope" id="sharedScopeBar">
+      <label>Job No.<select id="jobSel"><option value="">— select —</option></select></label>
+      <label>Unit No.<select id="unitSel" disabled><option value="">— select —</option></select></label>
     </div>
-  </div>
+    <div class="pg-foot">
+      <button type="button" class="pg-back" onclick="window.close()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Back to Gateway
+      </button>
+    </div>
+  </aside>
 
-  <!-- ═══ MAIN ═══ -->
-  <main class="ll-main">
-    <div class="two-col">
+  <main class="pg-main">
+    <div class="pg-head">
+      <h1 id="pgTitle">P&amp;IDs</h1>
+      <span class="pg-badge" id="topBadge">—</span>
+      <span class="pg-access pmi-manage-only">GL / ISO Manager — you can import and upload on your units</span>
+      <span class="pg-access pmi-view-only">Importing and uploading is done by the unit's GL / ISO Manager</span>
+      <div class="pg-sub" id="pgSub">Uploaded P&amp;IDs of the selected Job and Unit — click a name to open the PDF.</div>
+    </div>
 
-      <!-- ══ LEFT: Entry card ══ -->
-      <div class="ll-card entry-card">
-        <div class="ll-card-header">
-          <div class="ll-card-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-            </svg>
-          </div>
-          <div>
-            <div class="ll-card-title">P&amp;ID Index &amp; Documents</div>
-            <div class="ll-card-sub">Declare P&amp;IDs, then upload their revisions</div>
+    <!-- ═══ VIEW 1: P&IDs — the uploaded P&IDs ═══ -->
+    <section class="pg-view active" id="view-view">
+      <div class="ll-card">
+        <div class="ll-card-body" style="padding:0.8rem 1.1rem;">
+          <div class="pv-tools">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input class="search-input" id="pvSearch" type="text" placeholder="Search P&amp;ID name or description…" oninput="pvRender()">
+            </div>
+            <label class="pv-check"><input type="checkbox" id="pvAll" onchange="pvRender()"> Also show P&amp;IDs not uploaded yet</label>
+            <button class="btn btn-outline btn-sm" onclick="pmiLoadTable()" style="flex-shrink:0;">↺ Refresh</button>
           </div>
         </div>
-        <div class="ll-card-body">
-
-          <!-- Shared Job/Unit selector — one place, used by Import Index and
-               Add Single Row (their P&ID Name cross-checks against it), and it
-               chooses which unit the P&ID table and Uploaded indexes list show,
-               so it stays visible on every tab. Upload Documents itself needs
-               none of this — the filename alone determines Job/Unit/name. -->
-          <div id="sharedScopeBar">
-            <div class="sel-bar">
-              <div class="form-group">
-                <label class="form-label">Job No.</label>
-                <select class="form-select" id="jobSel">
-                  <option value="">— select —</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Unit No.</label>
-                <select class="form-select" id="unitSel" disabled>
-                  <option value="">— select —</option>
-                </select>
-              </div>
-            </div>
+      </div>
+      <div class="ll-card" style="margin-top:0.8rem;">
+        <div class="ll-card-body no-pad">
+          <div style="overflow-x:auto;max-height:74vh;">
+            <table class="data-table" id="pvTable">
+              <thead id="pvThead"></thead>
+              <tbody id="pvTbody"></tbody>
+            </table>
           </div>
+        </div>
+      </div>
+    </section>
 
+    <!-- ═══ VIEW 2: Index & Upload (GL / ISO Manager) ═══ -->
+    <section class="pg-view" id="view-manage">
+      <div class="ll-card pv-locked pmi-view-only">
+        <h3>Index &amp; Upload is for GL / ISO Managers</h3>
+        <p>Importing the P&amp;ID index and uploading P&amp;ID revisions is done by the unit's GL or ISO Manager.<br>
+           You can see every uploaded P&amp;ID under <b>P&amp;IDs</b> on the left.</p>
+      </div>
+      <div class="two-col pmi-manage-only">
+        <div class="ll-card entry-card">
+          <div class="ll-card-body">
           <div class="tab-bar" style="margin-top:1rem;">
             <button class="tab-btn active" onclick="pmiSwitchTab('import', this)">Import Index</button>
             <button class="tab-btn" onclick="pmiSwitchTab('manual', this)">Add Single Row</button>
@@ -431,13 +636,9 @@
 
             <div id="docUploadResult"></div>
           </div><!-- /tab-upload -->
-
+          </div>
         </div>
-      </div><!-- /entry-card -->
-
-      <!-- ══ RIGHT: Filter + table ══ -->
-      <div style="display:flex;flex-direction:column;gap:1rem;">
-
+        <div style="display:flex;flex-direction:column;gap:1rem;">
         <div class="ll-card">
           <div class="ll-card-body" style="padding:0.9rem 1.25rem;">
             <div class="search-row">
@@ -470,9 +671,12 @@
           </div>
         </div>
 
-      </div><!-- /right -->
-    </div><!-- /two-col -->
+
+        </div>
+      </div>
+    </section>
   </main>
+</div>
 
   <!-- ═══ RETIRE MODAL ═══ -->
   <div class="pmi-modal-overlay" id="retireOverlay">
@@ -518,7 +722,75 @@
     </div>
   </div>
 
+<!-- ═══ P&ID VIEWER + COMMENTS (js/pid-viewer.js) — ← → previous / next, Esc closes ═══ -->
+<div class="pdfv" id="pdfViewer" hidden role="dialog" aria-label="P&amp;ID viewer" data-mode="view">
+  <div class="pdfv-bar" id="pdfvBar" tabindex="-1">
+    <div class="pdfv-title"><b id="pdfvName"></b><span id="pdfvMeta"></span></div>
+    <span class="pdfv-pos" id="pdfvPos"></span>
+    <button type="button" class="pdfv-btn pdfv-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Previous</button>
+    <button type="button" class="pdfv-btn pdfv-next">Next <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    <a class="pdfv-btn" id="pdfvOpen" target="_blank" rel="noopener" title="Open this P&amp;ID in a new browser tab">Open in new tab</a>
+    <a class="pdfv-btn" id="pdfvDownload" title="Download this P&amp;ID">Download</a>
+    <button type="button" class="pdfv-btn" id="pdfvClose" title="Close (Esc)">✕ Close</button>
+  </div>
+  <div class="pdfv-tools">
+    <div class="pdfv-group">
+      <button type="button" class="pdfv-tb" id="pdfvZoomOut" title="Zoom out (−)">−</button>
+      <span class="pdfv-zoom" id="pdfvZoomVal">100%</span>
+      <button type="button" class="pdfv-tb" id="pdfvZoomIn" title="Zoom in (+)">+</button>
+      <button type="button" class="pdfv-tb wide" id="pdfvFit" title="Fit the whole drawing (0)">Fit</button>
+    </div>
+    <div class="pdfv-group">
+      <button type="button" class="pdfv-tb wide pdfv-mode active" data-mode="view" title="Look and drag to move around">✋ View</button>
+      <button type="button" class="pdfv-tb wide pdfv-mode" data-mode="pin" title="Click on the drawing to place a comment (P)">📍 Pin comment</button>
+      <button type="button" class="pdfv-tb wide pdfv-mode" data-mode="box" title="Drag a box around an area, then comment (B)">▭ Box comment</button>
+    </div>
+    <div class="pdfv-group">
+      <button type="button" class="pdfv-tb wide pdfv-backbtn" id="pdfvBack" hidden>◀ Back</button>
+      <span class="pdfv-trail" id="pdfvTrail"></span>
+    </div>
+    <button type="button" class="pdfv-tb wide" id="pdfvLinksBtn" title="P&amp;ID reference boxes on this sheet — click one to go to that P&amp;ID. Click here to show / hide their outline.">🔗 <span id="pdfvLinks">—</span></button>
+    <span class="pdfv-modehint pin">Click on the drawing where the comment belongs</span>
+    <span class="pdfv-modehint box">Drag a box around the area, then write the comment</span>
+    <button type="button" class="pdfv-tb wide pdfv-panelbtn" id="pdfvPanelBtn" title="Show / hide the comments list">💬 Comments <b id="pdfvCount">0</b></button>
+  </div>
+  <div class="pdfv-stage">
+    <button type="button" class="pdfv-side pdfv-prev" aria-label="Previous P&amp;ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="pdfv-scroll" id="pdfvScroll"><div class="pdfv-pages" id="pdfvPages"></div></div>
+    <button type="button" class="pdfv-side pdfv-next" aria-label="Next P&amp;ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    <aside class="pdfv-panel"><div class="pdfv-panel-h">Comments on this P&amp;ID</div><div class="pdfv-list" id="pdfvList"></div></aside>
+  </div>
+  <div class="pdfv-toast" id="pdfvToast" hidden></div>
+  <div class="pdfv-hint">Click a P&amp;ID reference box to go there, <kbd>Backspace</kbd> back · <kbd>←</kbd> <kbd>→</kbd> previous / next P&amp;ID · <kbd>P</kbd> pin · <kbd>B</kbd> box · <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> zoom (or Ctrl + wheel) · drag to move · <kbd>Esc</kbd> back / close</div>
 </div>
-<script src="js/pid-index.js"></script>
+
+<!-- ═══ COMMENTS REPORT (Excel) ═══ -->
+<div class="pmi-modal-overlay" id="pcrOverlay">
+  <div class="pmi-modal">
+    <div class="pmi-modal-head">
+      <h3>P&amp;ID comments report</h3>
+      <p>An Excel list of all recorded comments: P&amp;ID, revision, number, category, comment, location, raised by and date.</p>
+    </div>
+    <div class="pmi-modal-body pcr-body">
+      <label class="pcr-opt"><input type="radio" name="pcrScope" id="pcrUnit"> <span id="pcrUnitLbl">This unit</span></label>
+      <label class="pcr-opt"><input type="radio" name="pcrScope" id="pcrJob"> <span id="pcrJobLbl">Whole job</span></label>
+      <label class="pcr-cat">Category
+        <select class="form-select" id="pcrCat">
+          <option value="">All categories</option>
+          <option>Piping</option><option>Process</option><option>Instrumentation</option><option>Mechanical / Equipment</option>
+          <option>Civil / Structural</option><option>Electrical</option><option>Safety</option><option>General</option>
+        </select>
+      </label>
+      <div class="pcr-msg" id="pcrMsg"></div>
+    </div>
+    <div class="pmi-modal-foot">
+      <button class="btn btn-outline btn-sm" onclick="pcrClose()">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="pcrDownload" onclick="pcrDownload()">Download Excel</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/pid-viewer.js?v=3"></script>
+<script src="js/pid-index.js?v=7"></script>
 </body>
 </html>
