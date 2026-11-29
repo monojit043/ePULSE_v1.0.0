@@ -5,25 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EIL Piping Division — Gateway</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- DM Sans loaded with the exact same weight/optical-size range as
-       user.html (300–700 + italic) — the userstyle sheet uses font-weight
-       600/700 in several places, and without those weights present here
-       the browser was synthetically faking bold onto whatever weight *was*
-       loaded, which read as "not really matching" even though the CSS
-       itself already pointed at DM Sans. Rajdhani/JetBrains Mono kept
-       loaded too, unused by the new theme but still needed if reverting
-       to css/gateway.css. -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
-    rel="stylesheet" />
+  <link rel="icon" type="image/png" href="images/favicon.png?v=2" />
+  <!-- Fonts: Segoe UI (text) and Consolas (codes) — both already on every Windows PC, so nothing is
+       downloaded and the page looks the same on the office LAN without internet. (The old
+       css/gateway.css fallback used Google fonts Rajdhani/DM Sans/JetBrains Mono.) -->
   <!-- Styled to match user.html's "Blue & White" vibe. To revert to the
        original dark-HUD look, change this href back to css/gateway.css —
        that file is untouched, kept only as the pre-restyle fallback. -->
-  <link rel="stylesheet" href="css/gateway-userstyle.css" />
+  <link rel="stylesheet" href="css/gateway-userstyle.css?v=24" />
   <!-- Real, live notification system — shared with user.html/hod.html/sgl.html/dashboard.html -->
-  <link rel="stylesheet" href="css/notifications.css" />
+  <link rel="stylesheet" href="css/notifications.css?v=3" />
 <script src="/js/session-guard.js"></script>
 </head>
 
@@ -45,10 +36,16 @@
           <span class="logo-main">Piping Gateway</span>
           <span class="logo-sub">Engineers India Limited</span>
         </div>
+        <button type="button" class="sb-collapse-btn" id="sidebarCollapse" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="sb-rail-search" id="sidebarRailSearch" title="Quick launch — type an app name (/)" aria-label="Quick launch">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
       </div>
 
       <div class="sb-section">
-        <div class="sb-label">SYSTEMS</div>
+        <div class="sb-label">Systems</div>
         <div class="sys-list">
 
           <div class="sys-group-label">PIMS &amp; Utilities</div>
@@ -61,8 +58,7 @@
           <a class="sys-subitem" href="/" data-same-host-port="3400" data-path="/report.html" target="_blank">Generate Report</a>
 
           <div class="sys-group-label">P&amp;ID</div>
-          <a class="sys-subitem" href="pid-view.html" target="_blank">P&amp;IDs</a>
-          <a class="sys-subitem" href="pid-index.html" target="_blank">P&amp;ID Index &amp; Documents</a>
+          <a class="sys-subitem" href="pid-index.html" target="_blank">P&amp;IDs</a>
 
           <div class="sys-group-label">MTO Consolidation System</div>
           <a class="sys-subitem" href="/" data-same-host-port="8090" data-path="/index.html" target="_blank">MTO Collection and Consolidation</a>
@@ -85,7 +81,7 @@
           <a class="sys-subitem" href="clash-upload.html" target="_blank">Clash Report Upload</a>
 
           <div class="sys-group-label">Document Review Portal (DRP)</div>
-          <span class="sys-subitem sys-subitem--soon" title="Not yet available">DRP - Yet to be Built</span>
+          <a class="sys-subitem" href="/" data-same-host-port="3330" data-path="/Public/Login.html" target="_blank">DRP - Document Review Portal</a>
 
           <div class="sys-group-label">GAD</div>
           <a class="sys-subitem" href="/gad.html" target="_blank">GAD - General Arrangement Drawing</a>
@@ -98,47 +94,48 @@
       </div>
 
       <div class="sb-section">
-        <div class="sb-label">NETWORK</div>
+        <div class="sb-label">Network</div>
         <div class="sb-info-row">
-          <span class="sb-info-key">SUBNET</span>
+          <span class="sb-info-key">Subnet</span>
           <span class="sb-info-val">10.40.36.232</span>
         </div>
         <div class="sb-info-row">
-          <span class="sb-info-key">PROTOCOL</span>
+          <span class="sb-info-key">Protocol</span>
           <span class="sb-info-val">HTTP / LAN</span>
         </div>
         <div class="sb-info-row">
-          <span class="sb-info-key">ACCESS</span>
+          <span class="sb-info-key">Access</span>
           <span class="sb-info-val">Internal Only</span>
         </div>
       </div>
 
       <div class="sb-section">
-        <div class="sb-label">DIVISION</div>
+        <div class="sb-label">Division</div>
         <div class="sb-info-row">
-          <span class="sb-info-key">UNIT</span>
+          <span class="sb-info-key">Unit</span>
           <span class="sb-info-val">EPC — Piping Eng.</span>
         </div>
         <div class="sb-info-row">
-          <span class="sb-info-key">PORTAL</span>
+          <span class="sb-info-key">Portal</span>
           <span class="sb-info-val">v1.0</span>
         </div>
         <div class="sb-info-row">
-          <span class="sb-info-key">SYSTEMS</span>
+          <span class="sb-info-key">Systems</span>
           <span class="sb-info-val" id="sysCount">8 Registered</span>
         </div>
       </div>
 
       <div class="sb-section">
-        <div class="sb-label">SHORTCUTS</div>
+        <div class="sb-label">Shortcuts</div>
+        <div class="shortcut-row shortcut-row--action" id="quickLaunchHint" title="Open any application by name (press / anywhere)">
+          <span class="kbd">/</span>
+          <span class="shortcut-desc">Quick launch — type app name</span>
+        </div>
         <div class="shortcut-row">
           <span class="kbd">1</span>
-          <span class="kbd">2</span>
-          <span class="kbd">3</span>
-          <span class="kbd">4</span>
-          <span class="kbd">5</span>
-          <span class="kbd">6</span>
-          <span class="shortcut-desc">Quick launch app</span>
+          <span class="shortcut-desc">–</span>
+          <span class="kbd">8</span>
+          <span class="shortcut-desc">Open / close a system group</span>
         </div>
         <div class="shortcut-row">
           <span class="kbd">Ctrl</span>
@@ -154,7 +151,7 @@
       <div class="sb-foot">
         <div class="sb-status">
           <span class="status-dot"></span>
-          <span class="sb-status-text">SYSTEM ONLINE</span>
+          <span class="sb-status-text">System online</span>
         </div>
       </div>
 
@@ -172,21 +169,11 @@
     <div class="body-shell">
 
       <header class="topbar">
-        <button class="icon-btn sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">
+        <button class="icon-btn sidebar-toggle" id="sidebarToggle" title="Open sidebar">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
           </svg>
         </button>
-
-        <div class="portal-label">
-          <svg class="portal-label-icon" width="16" height="16" viewBox="0 0 28 28" fill="none">
-            <rect x="2" y="2" width="10" height="10" rx="1" fill="var(--accent)" />
-            <rect x="16" y="2" width="10" height="10" rx="1" fill="var(--accent)" opacity="0.5" />
-            <rect x="2" y="16" width="10" height="10" rx="1" fill="var(--accent)" opacity="0.5" />
-            <rect x="16" y="16" width="10" height="10" rx="1" fill="var(--accent)" />
-          </svg>
-          <span>PIPING DIVISION — GATEWAY</span>
-        </div>
 
         <div class="topbar-search" id="topbarSearch">
           <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -336,9 +323,8 @@
               <div class="hero-section">
                 <div class="hero-row">
                   <div class="hero-text">
-                    <h1 class="hero-title" id="viewHeroTitle">Good <span id="heroGreetPeriod">Afternoon</span>, <span
-                        id="heroGreetName">there</span>! <span class="hero-wave">👋</span></h1>
-                    <p class="hero-sub" id="viewHeroSub">Here's what's happening with your projects today.</p>
+                    <h1 class="hero-title" id="viewHeroTitle">Good <span id="heroGreetPeriod">afternoon</span>, <span id="heroGreetName">there</span></h1>
+                    <p class="hero-sub" id="viewHeroSub"></p>
                   </div>
                   <!-- Project/Unit filters — live from PIMS (GET /api/dashboard/filters):
                          the signed-in user's projects and units. Only shown on the Progress
@@ -371,7 +357,7 @@
                 <div class="pm-card" id="projectMilestones">
                   <div class="pm-head">
                     <span class="pm-title">Project Milestones</span>
-                    <span class="kpi-tile-badge" id="pmBadge">DEMO · NOT CONNECTED</span>
+                    <span class="kpi-tile-badge" id="pmBadge">Demo · not connected</span>
                     <!-- Temporary: compare the two designs; the one not kept is removed with this switch -->
                     <span class="pm-switch" id="pmSwitch">
                       <button type="button" data-style="journey">Journey</button>
@@ -391,7 +377,7 @@
                   <div class="pm-ppms" id="pmPpms">
                     <div class="pm-ppms-head">
                       <span class="pm-ppms-title">Progress from PPMS</span>
-                      <span class="kpi-tile-badge">EXTERNAL</span>
+                      <span class="kpi-tile-badge">External</span>
                       <span class="pm-ppms-asof" id="pmPpmsAsof"></span>
                     </div>
                     <div class="pm-ppms-part sched">
@@ -408,378 +394,11 @@
                   </div>
                 </div>
 
-                <!-- KPI sections — Isometrics / Stress / MTO / Equipment. Cards are
-                     placed into a section's .kpi-mosaic one at a time (existing ones
-                     moved from the holding area below, or new ones); an empty section
-                     shows its .kpi-section-empty note (hidden by CSS once it has a card). -->
-                <section class="kpi-section" id="kpi-section-isometrics" data-section="isometrics">
-                  <h2 class="kpi-section-title">Isometrics</h2>
-                  <div class="kpi-mosaic">
-                    <div class="kpi-section-empty">No KPI cards yet</div>
-
-                    <!-- Line Modelling Status — bar chart by size range -->
-                    <div class="kpi-tile kpi-tile--bars span-4" id="kpi-line-modelling">
-                      <div class="kpi-tile-head">
-                        <span class="kpi-tile-label">Line Modelling Status</span>
-                        <span class="kpi-tile-badge">SIZE-WISE</span>
-                      </div>
-                      <div class="kpi-modelled-summary">
-                        <span class="kpi-modelled-frac" id="kpi-lm-fraction">—</span>
-                        <span class="kpi-modelled-sub">lines modelled</span>
-                      </div>
-                      <div class="kpi-bar-legend">
-                        <span><i class="dot modelled"></i>Modelled</span>
-                        <span><i class="dot remaining"></i>Remaining</span>
-                      </div>
-                      <div class="kpi-barchart">
-                        <div class="bar-col">
-                          <div class="bar-stack" style="height:38%">
-                            <div class="bar-remaining" style="height:0%"></div>
-                            <div class="bar-modelled pulse" style="height:100%"></div>
-                          </div>
-                          <span class="bar-col-label">&le;1.5&Prime;</span>
-                        </div>
-                        <div class="bar-col">
-                          <div class="bar-stack" style="height:62%">
-                            <div class="bar-remaining" style="height:0%"></div>
-                            <div class="bar-modelled pulse" style="height:100%"></div>
-                          </div>
-                          <span class="bar-col-label">2&Prime;-6&Prime;</span>
-                        </div>
-                        <div class="bar-col">
-                          <div class="bar-stack" style="height:44%">
-                            <div class="bar-remaining" style="height:0%"></div>
-                            <div class="bar-modelled pulse" style="height:100%"></div>
-                          </div>
-                          <span class="bar-col-label">8&Prime;-12&Prime;</span>
-                        </div>
-                        <div class="bar-col">
-                          <div class="bar-stack" style="height:28%">
-                            <div class="bar-remaining" style="height:0%"></div>
-                            <div class="bar-modelled pulse" style="height:100%"></div>
-                          </div>
-                          <span class="bar-col-label">&ge;14&Prime;</span>
-                        </div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-line-modelling-caption">Awaiting data feed…</span>
-                    </div>
-
-                    <!-- GAD Status -->
-                    <div class="kpi-tile kpi-tile--gauge-sm span-4" id="kpi-gad">
-                      <div class="kpi-tile-head"><span class="kpi-tile-label">GAD Status</span></div>
-                      <div class="kpi-gauge-wrap">
-                        <svg viewBox="0 0 100 100">
-                          <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
-                          <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
-                            stroke-dasharray="20 206" />
-                        </svg>
-                        <div class="kpi-gauge-value">—<small>issued</small></div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-gad-caption">Awaiting data feed…</span>
-                    </div>
-
-                    <!-- ISO Issued / Total ISO — revision-wise bar chart -->
-                    <div class="kpi-tile kpi-tile--bars span-4" id="kpi-iso-issued">
-                      <div class="kpi-tile-head">
-                        <span class="kpi-tile-label">ISO Issued / Total ISO</span>
-                        <span class="kpi-tile-badge">REV-WISE</span>
-                      </div>
-                      <div class="kpi-barchart">
-                        <div class="bar-col">
-                          <div class="bar pulse" style="height:34%"></div><span class="bar-col-label">Rev 0</span>
-                        </div>
-                        <div class="bar-col">
-                          <div class="bar pulse" style="height:50%"></div><span class="bar-col-label">Rev 1</span>
-                        </div>
-                        <div class="bar-col">
-                          <div class="bar pulse" style="height:40%"></div><span class="bar-col-label">Rev 2</span>
-                        </div>
-                        <div class="bar-col">
-                          <div class="bar pulse" style="height:26%"></div><span class="bar-col-label">Rev 3</span>
-                        </div>
-                        <div class="bar-col">
-                          <div class="bar pulse" style="height:18%"></div><span class="bar-col-label">Rev 4+</span>
-                        </div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-iso-issued-caption">Awaiting data feed…</span>
-                    </div>
-
-                  </div>
-                </section>
-                <section class="kpi-section" id="kpi-section-stress" data-section="stress">
-                  <h2 class="kpi-section-title">Stress</h2>
-                  <div class="kpi-mosaic">
-                    <div class="kpi-section-empty">No KPI cards yet</div>
-
-                    <!-- Stress System Summary — stress systems issued out of total -->
-                    <div class="kpi-tile kpi-tile--hbars span-4" id="kpi-stress-systems">
-                      <div class="kpi-tile-head">
-                        <span class="kpi-tile-label">Stress System Summary</span>
-                        <span class="kpi-tile-badge">ISSUED / TOTAL</span>
-                      </div>
-                      <div class="kpi-modelled-summary">
-                        <span class="kpi-modelled-frac" id="kpi-ss-fraction">—</span>
-                        <span class="kpi-modelled-sub">stress systems issued</span>
-                      </div>
-                      <div class="kpi-hbars">
-                        <div class="kpi-hbar-row">
-                          <span class="kpi-hbar-label">Issued</span>
-                          <div class="kpi-hbar-track">
-                            <div class="kpi-hbar-fill" id="kpi-ss-fill"></div>
-                          </div>
-                          <span class="kpi-hbar-count" id="kpi-ss-pct">—</span>
-                        </div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-ss-caption">Awaiting data feed…</span>
-                    </div>
-
-                    <!-- Special Support Drawings Issued -->
-                    <div class="kpi-tile kpi-tile--gauge-sm span-4" id="kpi-special-support">
-                      <div class="kpi-tile-head"><span class="kpi-tile-label">Special Support Drawings</span></div>
-                      <div class="kpi-gauge-wrap">
-                        <svg viewBox="0 0 100 100">
-                          <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
-                          <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
-                            stroke-dasharray="20 206" />
-                        </svg>
-                        <div class="kpi-gauge-value">—<small>issued</small></div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-special-support-caption">Awaiting data feed…</span>
-                    </div>
-
-                  </div>
-                </section>
-                <section class="kpi-section" id="kpi-section-mto" data-section="mto">
-                  <h2 class="kpi-section-title">MTO</h2>
-                  <div class="kpi-mosaic">
-                    <div class="kpi-section-empty">No KPI cards yet</div>
-
-                    <!-- MR Released -->
-                    <div class="kpi-tile kpi-tile--gauge-sm span-4" id="kpi-mr-released">
-                      <div class="kpi-tile-head"><span class="kpi-tile-label">MR Released</span></div>
-                      <div class="kpi-gauge-wrap">
-                        <svg viewBox="0 0 100 100">
-                          <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
-                          <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
-                            stroke-dasharray="20 206" />
-                        </svg>
-                        <div class="kpi-gauge-value">—<small>released</small></div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-mr-released-caption">Awaiting data feed…</span>
-                    </div>
-
-
-                    <!-- MTO Status — MTO-1 / MTO-2 / MTO-3 progress -->
-                    <div class="kpi-tile kpi-tile--hbars span-4" id="kpi-mto-status">
-                      <div class="kpi-tile-head">
-                        <span class="kpi-tile-label">MTO Status</span>
-                        <span class="kpi-tile-badge">MTO-1 · 2 · 3</span>
-                      </div>
-                      <div class="kpi-hbars">
-                        <div class="kpi-hbar-row">
-                          <span class="kpi-hbar-label">MTO-1</span>
-                          <div class="kpi-hbar-track">
-                            <div class="kpi-hbar-fill" id="kpi-mto1-fill"></div>
-                          </div>
-                          <span class="kpi-hbar-count" id="kpi-mto1-pct">—</span>
-                        </div>
-                        <div class="kpi-hbar-row">
-                          <span class="kpi-hbar-label">MTO-2</span>
-                          <div class="kpi-hbar-track">
-                            <div class="kpi-hbar-fill" id="kpi-mto2-fill"></div>
-                          </div>
-                          <span class="kpi-hbar-count" id="kpi-mto2-pct">—</span>
-                        </div>
-                        <div class="kpi-hbar-row">
-                          <span class="kpi-hbar-label">MTO-3</span>
-                          <div class="kpi-hbar-track">
-                            <div class="kpi-hbar-fill" id="kpi-mto3-fill"></div>
-                          </div>
-                          <span class="kpi-hbar-count" id="kpi-mto3-pct">—</span>
-                        </div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-mto-status-caption">Awaiting data feed…</span>
-                    </div>
-
-                  </div>
-                </section>
-                <section class="kpi-section" id="kpi-section-equipment" data-section="equipment">
-                  <h2 class="kpi-section-title">Equipment</h2>
-                  <div class="kpi-mosaic">
-                    <div class="kpi-section-empty">No KPI cards yet</div>
-
-                    <!-- Equipment gauges — flex row, so adding/removing cards never fights the 12-col grid math -->
-                    <div class="kpi-row span-12">
-
-                      <!-- Nozzle Orientation Status -->
-                      <div class="kpi-tile kpi-tile--gauge-sm" id="kpi-nozzle">
-                        <div class="kpi-tile-head"><span class="kpi-tile-label">Nozzle Orientation Status</span></div>
-                        <div class="kpi-gauge-wrap sm">
-                          <svg viewBox="0 0 100 100">
-                            <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
-                            <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
-                              stroke-dasharray="20 206" />
-                          </svg>
-                          <div class="kpi-gauge-value sm">—<small>issued</small></div>
-                        </div>
-                        <span class="kpi-caption" id="kpi-nozzle-caption">Awaiting data feed…</span>
-                      </div>
-
-                      <!-- Clip Drawings Status -->
-                      <div class="kpi-tile kpi-tile--gauge-sm" id="kpi-clip-drawings">
-                        <div class="kpi-tile-head"><span class="kpi-tile-label">Clip Drawings Status</span></div>
-                        <div class="kpi-gauge-wrap sm">
-                          <svg viewBox="0 0 100 100">
-                            <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
-                            <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
-                              stroke-dasharray="20 206" />
-                          </svg>
-                          <div class="kpi-gauge-value sm">—</div>
-                        </div>
-                        <span class="kpi-caption" id="kpi-clip-drawings-caption">Awaiting data feed…</span>
-                      </div>
-
-                      <!-- MDS Availability -->
-                      <div class="kpi-tile kpi-tile--gauge-sm" id="kpi-mds-availability">
-                        <div class="kpi-tile-head"><span class="kpi-tile-label">MDS Availability</span></div>
-                        <div class="kpi-gauge-wrap sm">
-                          <svg viewBox="0 0 100 100">
-                            <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
-                            <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
-                              stroke-dasharray="20 206" />
-                          </svg>
-                          <div class="kpi-gauge-value sm">—</div>
-                        </div>
-                        <span class="kpi-caption" id="kpi-mds-availability-caption">Awaiting data feed…</span>
-                      </div>
-
-                      <!-- Vendor Drawings Availability -->
-                      <div class="kpi-tile kpi-tile--gauge-sm" id="kpi-vendor-drawings">
-                        <div class="kpi-tile-head"><span class="kpi-tile-label">Vendor Drawings Availability</span></div>
-                        <div class="kpi-gauge-wrap sm">
-                          <svg viewBox="0 0 100 100">
-                            <circle class="kpi-ring-track" cx="50" cy="50" r="36" stroke-width="8" />
-                            <circle class="kpi-ring-sweep" cx="50" cy="50" r="36" stroke-width="8"
-                              stroke-dasharray="20 206" />
-                          </svg>
-                          <div class="kpi-gauge-value sm">—</div>
-                        </div>
-                        <span class="kpi-caption" id="kpi-vendor-drawings-caption">Awaiting data feed…</span>
-                      </div>
-
-                    </div>
-                  </div>
-                </section>
-
-                <section class="kpi-section" id="kpi-section-model-review" data-section="model-review">
-                  <h2 class="kpi-section-title">Model Review</h2>
-                  <div class="kpi-mosaic">
-                    <div class="kpi-section-empty">No KPI cards yet</div>
-
-                    <!-- Model Review Status — milestone timeline (done / planned / to-plan) -->
-                    <div class="kpi-tile kpi-tile--milestones span-4" id="kpi-model-review">
-                      <div class="kpi-tile-head">
-                        <span class="kpi-tile-label">Model Review Status</span>
-                        <span class="kpi-tile-badge">13 STATES</span>
-                      </div>
-                      <div class="kpi-milestones">
-                        <div class="kpi-milestone-bar">
-                          <div class="kpi-milestone-seg done"></div>
-                          <div class="kpi-milestone-seg planned"></div>
-                          <div class="kpi-milestone-seg unplanned"></div>
-                        </div>
-                        <div class="kpi-milestone-row">
-                          <span class="kpi-milestone-dot done"></span>
-                          <div class="kpi-milestone-text">
-                            <span class="kpi-milestone-label"><span class="kpi-milestone-pct"
-                                id="kpi-mr-done-pct">—</span> Review done</span>
-                            <span class="kpi-milestone-dates" id="kpi-mr-done-dates">Awaiting data feed…</span>
-                          </div>
-                        </div>
-                        <div class="kpi-milestone-row">
-                          <span class="kpi-milestone-dot planned"></span>
-                          <div class="kpi-milestone-text">
-                            <span class="kpi-milestone-label"><span class="kpi-milestone-pct"
-                                id="kpi-mr-planned-pct">—</span> Planned</span>
-                            <span class="kpi-milestone-dates" id="kpi-mr-planned-dates">Awaiting data feed…</span>
-                          </div>
-                        </div>
-                        <div class="kpi-milestone-row">
-                          <span class="kpi-milestone-dot unplanned"></span>
-                          <div class="kpi-milestone-text">
-                            <span class="kpi-milestone-label"><span class="kpi-milestone-pct"
-                                id="kpi-mr-unplanned-pct">—</span> Still to be planned</span>
-                            <span class="kpi-milestone-dates" id="kpi-mr-unplanned-dates">Awaiting data feed…</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Model Review Preparation — readiness for the next model review -->
-                    <div class="kpi-tile kpi-tile--hbars span-4" id="kpi-mr-prep">
-                      <div class="kpi-tile-head">
-                        <span class="kpi-tile-label">Model Review Preparation</span>
-                        <span class="kpi-tile-badge">NEXT REVIEW</span>
-                      </div>
-                      <div class="kpi-modelled-summary">
-                        <span class="kpi-modelled-frac" id="kpi-mrp-next">—</span>
-                        <span class="kpi-modelled-sub" id="kpi-mrp-date">next review</span>
-                      </div>
-                      <div class="kpi-hbars">
-                        <div class="kpi-hbar-row">
-                          <span class="kpi-hbar-label">Readiness</span>
-                          <div class="kpi-hbar-track">
-                            <div class="kpi-hbar-fill" id="kpi-mrp-fill"></div>
-                          </div>
-                          <span class="kpi-hbar-count" id="kpi-mrp-pct">—</span>
-                        </div>
-                      </div>
-                      <span class="kpi-caption" id="kpi-mrp-caption">Awaiting data feed…</span>
-                    </div>
-                  </div>
-                </section>
-
-                <!-- Holding area — the earlier demo cards not placed in a section yet.
-                     Each moves up into its section when it is connected (or dropped). -->
-                <section class="kpi-section kpi-section--holding" id="kpi-section-unplaced">
-                  <h2 class="kpi-section-title">Not placed yet <span class="kpi-section-note">demo data — not connected</span></h2>
-                <div class="kpi-mosaic">
-
-                  <!-- Other Departments Hold — wide horizontal skeleton bars -->
-                  <div class="kpi-tile kpi-tile--hbars span-12" id="kpi-dept-hold">
-                    <div class="kpi-tile-head">
-                      <span class="kpi-tile-label">Other Departments Hold</span>
-                      <span class="kpi-tile-badge">AWAITING FIELD</span>
-                    </div>
-                    <div class="kpi-hbars">
-                      <div class="kpi-hbar-row">
-                        <div class="kpi-hbar-track">
-                          <div class="kpi-hbar-fill"></div>
-                        </div>
-                      </div>
-                      <div class="kpi-hbar-row">
-                        <div class="kpi-hbar-track">
-                          <div class="kpi-hbar-fill"></div>
-                        </div>
-                      </div>
-                      <div class="kpi-hbar-row">
-                        <div class="kpi-hbar-track">
-                          <div class="kpi-hbar-fill"></div>
-                        </div>
-                      </div>
-                      <div class="kpi-hbar-row">
-                        <div class="kpi-hbar-track">
-                          <div class="kpi-hbar-fill"></div>
-                        </div>
-                      </div>
-                    </div>
-                    <span class="kpi-caption" id="kpi-dept-hold-caption">Awaiting data feed…</span>
-                  </div>
-
-                </div>
-                </section>
-                <!-- /holding area -->
-
+                <!-- KPI board — one panel per area (Isometrics, Stress, MTO, Equipment, Model review,
+                     Other departments hold). Drawn by gateway.js renderDashboard() from DASH_SECTIONS;
+                     connect a value by replacing its demo numbers there. -->
+                <div class="dash-board" id="dashBoard"></div>
+                
               </div>
               <!-- /view-progress -->
 
@@ -843,7 +462,7 @@
                 <div class="kpi-tile kpi-tile--activity" style="min-height:0;">
                   <div class="kpi-tile-head">
                     <span class="kpi-tile-label">Monitoring</span>
-                    <span class="kpi-tile-badge">STATIC · DEMO</span>
+                    <span class="kpi-tile-badge">Static · demo</span>
                   </div>
                   <div class="kpi-activity-list">
                     <div class="activity-row">
@@ -902,11 +521,10 @@
           <div class="info-rail-section info-rail-section--ai">
             <div class="kpi-tile-head">
               <span class="kpi-tile-label">AI Assistant</span>
-              <span class="kpi-tile-badge">STATIC · DEMO</span>
+              <span class="kpi-tile-badge">Static · demo</span>
             </div>
             <div class="ai-greeting">
-              <span class="ai-greeting-emoji">👋</span>
-              <p>Hello <span id="aiGreetName">there</span>! How can I help you today?</p>
+              <p>Ask about a line, tag, MDS document or report.</p>
             </div>
             <div class="ai-quick-actions">
               <button type="button" class="ai-quick-btn" disabled title="Not connected yet">Find Line / Tag</button>
@@ -934,7 +552,7 @@
           <div class="info-rail-section">
             <div class="kpi-tile-head">
               <span class="kpi-tile-label">Notifications</span>
-              <span class="kpi-tile-badge">LIVE</span>
+              <span class="kpi-tile-badge">Live</span>
             </div>
             <div class="kpi-activity-list" id="gwNotifList">
               <span class="kpi-caption">Loading…</span>
@@ -949,7 +567,7 @@
           <div class="info-rail-section">
             <div class="kpi-tile-head">
               <span class="kpi-tile-label">Guideline Issued for Job</span>
-              <span class="kpi-tile-badge">STATIC · DEMO</span>
+              <span class="kpi-tile-badge">Static · demo</span>
             </div>
             <span class="kpi-caption">Not connected yet</span>
           </div>
@@ -1074,7 +692,7 @@
     </div>
   </div>
 
-  <script src="js/gateway.js"></script>
+  <script src="js/gateway.js?v=11"></script>
   <script src="js/notifications.js"></script>
   <script>
     // Modules on the same apps server (e.g. MRCS on :5500) are opened through the

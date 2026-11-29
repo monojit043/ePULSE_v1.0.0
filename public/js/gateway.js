@@ -32,8 +32,12 @@ async function doLogout() {
     if (!res.ok) { window.location.href = '/gateway-login.html'; return; }
     const me = await res.json();
 
+    // Names are stored in capitals (SHREETAM DASH) — show them as Shreetam Dash
+    const properName = (s) => String(s || '').trim().toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+    if (me && me.name) me.name = properName(me.name);
+
     const sidebarEl = document.getElementById('sidebarUser');
-    if (sidebarEl && me && me.name) sidebarEl.textContent = `${me.name} (${me.id})`.toUpperCase().slice(0, 24);
+    if (sidebarEl && me && me.name) sidebarEl.textContent = `${me.name} (${me.id})`.slice(0, 28);
 
     const nameEl = document.getElementById('topbarUserName');
     const roleEl = document.getElementById('topbarUserRole');
@@ -164,12 +168,17 @@ async function doLogout() {
 
   function isMobile() { return window.innerWidth <= MOBILE_BP; }
 
-  toggleBtn.addEventListener('click', () => {
-    if (isMobile()) {
-      layout.classList.toggle('sidebar-open');
-    } else {
-      layout.classList.toggle('sidebar-collapsed');
-    }
+  // Top-bar button: only shown on phones / narrow windows, where the sidebar slides in.
+  toggleBtn.addEventListener('click', () => layout.classList.toggle('sidebar-open'));
+
+  // Button inside the sidebar header: on a normal screen it folds the sidebar to a
+  // thin strip (the same button opens it again); on a phone it closes the sidebar.
+  const collapseBtn = document.getElementById('sidebarCollapse');
+  if (collapseBtn) collapseBtn.addEventListener('click', () => {
+    if (isMobile()) { layout.classList.remove('sidebar-open'); return; }
+    const collapsed = layout.classList.toggle('sidebar-collapsed');
+    collapseBtn.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    collapseBtn.setAttribute('aria-label', collapseBtn.title);
   });
 
   backdrop.addEventListener('click', () => {
@@ -288,21 +297,21 @@ async function doLogout() {
   let greetingName = null; // set by the AUTH block via window.__setHeroGreeting once /api/me resolves
   function getGreetingPeriod() {
     const h = new Date().getHours();
-    return h < 12 ? 'Morning' : h < 18 ? 'Afternoon' : 'Evening';
+    return h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
   }
   function renderProgressHero() {
     if (!heroTitle || !heroSub) return;
     heroTitle.classList.add('hero-title--greeting');
-    heroTitle.innerHTML = 'Good <span id="heroGreetPeriod"></span>, <span id="heroGreetName"></span>! <span class="hero-wave">👋</span>';
+    heroTitle.innerHTML = 'Good <span id="heroGreetPeriod"></span>, <span id="heroGreetName"></span>';
     document.getElementById('heroGreetPeriod').textContent = getGreetingPeriod();
     document.getElementById('heroGreetName').textContent = greetingName || 'there';
-    heroSub.textContent = "Here's what's happening with your projects today.";
+    heroSub.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   const VIEW_META = {
-    pending:    { title: 'PENDING <span class="accent-word">WORKS</span>',
+    pending:    { title: 'Pending <span class="accent-word">works</span>',
                   sub: 'Open tasks across the project — sample data, not connected to a real queue yet.' },
-    monitoring: { title: '<span class="accent-word">MONITORING</span>',
+    monitoring: { title: '<span class="accent-word">Monitoring</span>',
                   sub: 'Recent system activity — sample events, not connected yet.' },
   };
 
@@ -651,7 +660,21 @@ const moduleGroups = [];
       trigger.textContent = '';
       const icon = document.createElement('span');
       icon.className = 'sgl-icon';
-      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>';
+      // Own icon per system group (also what the collapsed sidebar strip shows)
+      const GROUP_ICONS = [
+        [/^PIMS/i,         '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.6 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.6 3 8 3s8-1.34 8-3"/>'],
+        [/^P&ID/i,         '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v4a3 3 0 0 0 3 3H14"/>'],
+        [/^MTO/i,          '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>'],
+        [/^Stress/i,       '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'],
+        [/^Model/i,        '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'],
+        [/^Coordination/i, '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'],
+        [/^Document/i,     '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>'],
+        [/^GAD/i,          '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'],
+      ];
+      const match = GROUP_ICONS.find(([re]) => re.test(text));
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        + (match ? match[1] : '<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>') + '</svg>';
+      trigger.title = text;
       const label = document.createElement('span');
       label.className = 'sgl-text';
       label.textContent = text;
@@ -676,6 +699,14 @@ const moduleGroups = [];
       btn.title = collapsed ? 'Expand' : 'Collapse';
       subitems.forEach((s) => s.classList.toggle('sys-subitem-hidden', collapsed));
     });
+
+    // A group header (no launch of its own) opens/closes from a click anywhere
+    // on the row, not only on the arrow. A .sys-item row keeps its own launch click.
+    if (!stopClickPropagation) {
+      trigger.addEventListener('click', (e) => {
+        if (!btn.contains(e.target)) btn.click();
+      });
+    }
 
     moduleGroups.push({ trigger, btn });
   }
@@ -921,127 +952,118 @@ function renderPpmsProgress({ scheduled, achieved, asOf }) {
 
 renderPpmsProgress({ scheduled: 72, achieved: 64, asOf: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) });
 
-// ─── PROGRESS SUMMARY — DEMO DATA REVEAL ──────
-// Arbitrary illustrative numbers, not a real feed. Populated 2s after load
-// so the mosaic reads as a working dashboard for presentation purposes —
-// see KPI-connection plan in project memory for the real, one-at-a-time
-// backend wiring this will eventually be replaced with.
-function setGauge(tileId, percent, circumference, mainText, smallText, captionId, captionText) {
-  const tile = document.getElementById(tileId);
-  if (!tile) return;
-  const sweep = tile.querySelector('.kpi-ring-sweep');
-  if (sweep) {
-    const arc = +(circumference * percent / 100).toFixed(1);
-    const rest = +(circumference - arc).toFixed(1);
-    sweep.style.animation = 'none';
-    sweep.style.transition = 'none';
-    sweep.setAttribute('stroke-dasharray', `${arc} ${rest}`);
+// ─── PROGRESS SUMMARY — KPI BOARD ─────────────
+// One panel per area; every value is drawn the same way: count / total, %, bar,
+// and what is still pending. DEMO figures (not a real feed) except where
+// `done: null` — those show "—  Not connected yet" until they are wired.
+// To connect a value: replace its numbers here (or set them from an API call
+// and call renderDashboard() again). Nothing else on the page needs to change.
+const DASH_ICONS = {
+  iso:    '<path d="M3 7h6l3 3h9"/><path d="M3 17h9l3-3h6"/><circle cx="3" cy="7" r="1"/><circle cx="3" cy="17" r="1"/>',
+  stress: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  mto:    '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+  equip:  '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  review: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  hold:   '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+};
+
+const DASH_SECTIONS = [
+  { key: 'isometrics', name: 'Isometrics', icon: 'iso', color: '#005eb8', metrics: [
+    { id: 'kpi-line-modelling', label: 'Line modelling', done: 493, total: 755, word: 'modelled',
+      breakdown: { title: 'By size', kind: 'progress', rows: [['≤1.5″', 93, 142], ['2″–6″', 203, 310], ['8″–12″', 134, 205], ['≥14″', 63, 98]] } },
+    { id: 'kpi-gad', label: 'GAD', done: 18, total: 25, word: 'issued' },
+    { id: 'kpi-iso-issued', label: 'ISO issued', done: 86, total: 112, word: 'issued',
+      breakdown: { title: 'Issued by revision', kind: 'stack', rows: [['Rev 0', 41], ['Rev 1', 27], ['Rev 2', 12], ['Rev 3', 4], ['Rev 4+', 2]] } },
+  ] },
+  { key: 'stress', name: 'Stress', icon: 'stress', color: '#7c3aed', metrics: [
+    { id: 'kpi-stress-systems', label: 'Stress systems', done: null, word: 'issued' },
+    { id: 'kpi-special-support', label: 'Special support drawings', done: 9, total: 14, word: 'issued' },
+  ] },
+  { key: 'mto', name: 'MTO', icon: 'mto', color: '#0d9488', metrics: [
+    { id: 'kpi-mr-released', label: 'MR released', done: 11, total: 18, word: 'released' },
+    { id: 'kpi-mto-status', label: 'MTO status', done: null, word: 'complete',
+      breakdown: { title: 'By stage', kind: 'progress', rows: [['MTO-1', null, null], ['MTO-2', null, null], ['MTO-3', null, null]] } },
+  ] },
+  { key: 'equipment', name: 'Equipment', icon: 'equip', color: '#d97706', metrics: [
+    { id: 'kpi-nozzle', label: 'Nozzle orientation', done: 42, total: 46, word: 'issued' },
+    { id: 'kpi-clip-drawings', label: 'Clip drawings', done: 67, total: 115, word: 'issued' },
+    { id: 'kpi-mds-availability', label: 'MDS', done: 89, total: 120, word: 'available' },
+    { id: 'kpi-vendor-drawings', label: 'Vendor drawings', done: 38, total: 81, word: 'received' },
+  ] },
+  { key: 'model-review', name: 'Model review', icon: 'review', color: '#005eb8', metrics: [
+    { id: 'kpi-model-review', label: 'Model review status', kind: 'stages', stages: [
+      ['done', 'Review done', '30%', 'Jan 5 – Apr 18, 2026'],
+      ['planned', 'Planned', '60%', 'Apr 19 – Sep 30, 2026'],
+      ['open', 'Still to be planned', '90%', 'Dates not yet planned'],
+    ] },
+    { id: 'kpi-mr-prep', label: 'Next review readiness', done: null, word: 'ready' },
+  ] },
+  { key: 'hold', name: 'Other dept. hold', icon: 'hold', color: '#dc2626', metrics: [
+    { id: 'kpi-dept-hold', label: 'Lines on hold', value: 30, word: 'lines on hold',
+      breakdown: { title: 'By department', kind: 'count', rows: [['Civil', 6], ['Structural', 11], ['Electrical', 4], ['Instrumentation', 9]] } },
+  ] },
+];
+
+const fmtN = (n) => Number(n).toLocaleString('en-IN');
+
+function dashBreakdownHtml(b) {
+  if (!b) return '';
+  if (b.kind === 'stack') { // one segmented bar + labelled chips (e.g. issued ISOs by revision)
+    const sum = b.rows.reduce((t, r) => t + (r[1] || 0), 0) || 1;
+    const seg = b.rows.map(([l, v], i) => `<i title="${escHtml(l)}: ${fmtN(v || 0)}" style="width:${((v || 0) / sum) * 100}%;opacity:${1 - i * 0.17}"></i>`).join('');
+    const chips = b.rows.map(([l, v], i) => `<span class="db-chip"><i style="opacity:${1 - i * 0.17}"></i>${escHtml(l)} <b>${v == null ? '—' : fmtN(v)}</b></span>`).join('');
+    return `<div class="db"><div class="db-title">${escHtml(b.title)}</div><div class="db-stack">${seg}</div><div class="db-chips">${chips}</div></div>`;
   }
-  const valueEl = tile.querySelector('.kpi-gauge-value');
-  if (valueEl && mainText != null) {
-    valueEl.firstChild.textContent = mainText;
-    const small = valueEl.querySelector('small');
-    if (small && smallText) small.textContent = smallText;
-  }
-  if (captionId && captionText) {
-    const cap = document.getElementById(captionId);
-    if (cap) cap.textContent = captionText;
-  }
+  const max = b.kind === 'count' ? Math.max(1, ...b.rows.map(r => r[1] || 0)) : 0;
+  const rows = b.rows.map(([label, a, total]) => {
+    if (b.kind === 'count') {
+      const w = Math.round(((a || 0) / max) * 100);
+      return `<div class="db-row"><span class="db-l">${escHtml(label)}</span><span class="db-track"><i style="width:${w}%"></i></span><span class="db-v">${a == null ? '—' : fmtN(a)}</span></div>`;
+    }
+    const pct = a != null && total ? Math.round((a / total) * 100) : null;
+    return `<div class="db-row" title="${escHtml(label)}${pct == null ? '' : `: ${fmtN(a)} of ${fmtN(total)}`}"><span class="db-l">${escHtml(label)}</span>`
+      + `<span class="db-track"><i style="width:${pct || 0}%"></i></span>`
+      + `<span class="db-v">${pct == null ? '—' : `${fmtN(a)}/${fmtN(total)}`}</span><span class="db-p">${pct == null ? '' : pct + '%'}</span></div>`;
+  }).join('');
+  return `<div class="db"><div class="db-title">${escHtml(b.title)}</div>${rows}</div>`;
 }
 
-function setStackedBars(tileId, buckets) {
-  // buckets: [[modelled, total], ...] — bar height reflects each bucket's
-  // total (scaled against the largest bucket), split internally into a
-  // bright "modelled" segment and a dim "remaining" segment.
-  const maxTotal = Math.max(...buckets.map(b => b[1]));
-  document.querySelectorAll(`#${tileId} .bar-col`).forEach((col, i) => {
-    const bucket = buckets[i];
-    if (!bucket) return;
-    const [modelled, total] = bucket;
-    const remaining = total - modelled;
-    const stack = col.querySelector('.bar-stack');
-    if (!stack) return;
-    stack.style.height = Math.round((total / maxTotal) * 88) + '%';
-    stack.querySelector('.bar-remaining').style.height = Math.round((remaining / total) * 100) + '%';
-    stack.querySelector('.bar-modelled').style.height = Math.round((modelled / total) * 100) + '%';
-    const val = document.createElement('span');
-    val.className = 'bar-value';
-    val.textContent = `${modelled}/${total}`;
-    col.insertBefore(val, stack);
-  });
-}
-
-function setBarChart(tileId, values, captionId, captionText) {
-  const max = Math.max(...values);
-  document.querySelectorAll(`#${tileId} .bar-col`).forEach((col, i) => {
-    const bar = col.querySelector('.bar');
-    if (!bar || values[i] == null) return;
-    bar.style.height = Math.round((values[i] / max) * 88) + '%';
-    const val = document.createElement('span');
-    val.className = 'bar-value';
-    val.textContent = values[i];
-    col.insertBefore(val, bar);
-  });
-  if (captionId && captionText) {
-    const cap = document.getElementById(captionId);
-    if (cap) cap.textContent = captionText;
+function dashMetricHtml(m) {
+  const head = `<div class="dm-label">${escHtml(m.label)}</div>`;
+  if (m.kind === 'stages') {
+    return `<div class="dm" id="${m.id}">${head}<div class="dm-stages">` + m.stages.map(([cls, label, pct, dates]) =>
+      `<div class="dm-stage ${cls}"><i></i><span class="dm-stage-p">${escHtml(pct)}</span><span class="dm-stage-l">${escHtml(label)}</span><span class="dm-stage-d">${escHtml(dates)}</span></div>`).join('')
+      + `</div></div>`;
   }
-}
-
-function revealDemoData() {
-  setGauge('kpi-special-support', 64, 226.2, '9/14', 'issued', 'kpi-special-support-caption', '64% issued');
-  setGauge('kpi-gad', 72, 226.2, '18/25', 'issued', 'kpi-gad-caption', '72% issued');
-  setGauge('kpi-nozzle', 91, 226.2, '42/46', 'issued', 'kpi-nozzle-caption', '91% issued');
-  setGauge('kpi-clip-drawings', 58, 226.2, '58%', null, 'kpi-clip-drawings-caption', '67 / 115 issued');
-  setGauge('kpi-mds-availability', 74, 226.2, '74%', null, 'kpi-mds-availability-caption', '89 / 120 available');
-  setGauge('kpi-vendor-drawings', 47, 226.2, '47%', null, 'kpi-vendor-drawings-caption', '38 / 81 received');
-  setGauge('kpi-mr-released', 61, 226.2, '11/18', 'released', 'kpi-mr-released-caption', '61% released');
-
-  // Model Review Status — milestone timeline
-  const mrBar = document.querySelector('#kpi-model-review .kpi-milestone-bar');
-  if (mrBar) {
-    mrBar.querySelector('.done').style.width = '30%';
-    mrBar.querySelector('.planned').style.width = '30%';
-    mrBar.querySelector('.unplanned').style.width = '30%';
+  if (m.value != null) { // a plain count (e.g. lines on hold)
+    return `<div class="dm" id="${m.id}">${head}<div class="dm-value"><b>${fmtN(m.value)}</b><span>${escHtml(m.word)}</span></div>${dashBreakdownHtml(m.breakdown)}</div>`;
   }
-  document.getElementById('kpi-mr-done-pct').textContent = '30%';
-  document.getElementById('kpi-mr-done-dates').textContent = 'Jan 5 – Apr 18, 2026';
-  document.getElementById('kpi-mr-planned-pct').textContent = '60%';
-  document.getElementById('kpi-mr-planned-dates').textContent = 'Apr 19 – Sep 30, 2026';
-  document.getElementById('kpi-mr-unplanned-pct').textContent = '90%';
-  document.getElementById('kpi-mr-unplanned-dates').textContent = 'Dates not yet planned';
-
-  // ISO Issued / Total ISO — revision-wise breakdown (Rev 0..Rev 4+)
-  setBarChart('kpi-iso-issued', [41, 27, 12, 4, 2], 'kpi-iso-issued-caption', '86 of 112 total · 77% issued');
-
-  // Line Modelling Status — modelled/total headline + per-size-range stacked bars
-  document.getElementById('kpi-lm-fraction').textContent = '493 / 755';
-  setStackedBars('kpi-line-modelling', [[93, 142], [203, 310], [134, 205], [63, 98]]);
-  const lmCaption = document.getElementById('kpi-line-modelling-caption');
-  if (lmCaption) lmCaption.textContent = '65% modelled overall';
-
-  // Other Departments Hold — labels, counts, bar widths
-  const deptData = [['Civil', 32, 6], ['Structural', 58, 11], ['Electrical', 20, 4], ['Instrumentation', 46, 9]];
-  const deptMax = Math.max(...deptData.map(d => d[1]));
-  document.querySelectorAll('#kpi-dept-hold .kpi-hbar-row').forEach((row, i) => {
-    const [name, pct, count] = deptData[i] || [];
-    if (!name) return;
-    const label = document.createElement('span');
-    label.className = 'kpi-hbar-label';
-    label.textContent = name;
-    row.insertBefore(label, row.firstChild);
-    const fill = row.querySelector('.kpi-hbar-fill');
-    if (fill) fill.style.width = Math.round((pct / deptMax) * 100) + '%';
-    const countEl = document.createElement('span');
-    countEl.className = 'kpi-hbar-count';
-    countEl.textContent = count;
-    row.appendChild(countEl);
-  });
-  const deptCaption = document.getElementById('kpi-dept-hold-caption');
-  if (deptCaption) deptCaption.textContent = '30 lines on hold across 4 departments';
+  if (m.done == null) {
+    return `<div class="dm dm--off" id="${m.id}">${head}<div class="dm-value"><b>—</b></div><div class="dm-bar"><i></i></div>`
+      + `<div class="dm-note">Not connected yet</div></div>`; // breakdown appears once the value is connected
+  }
+  const pct = m.total ? Math.round((m.done / m.total) * 100) : 0;
+  const left = Math.max(0, m.total - m.done);
+  return `<div class="dm" id="${m.id}">${head}`
+    + `<div class="dm-value"><b>${fmtN(m.done)}</b><span>/ ${fmtN(m.total)}</span><em>${pct}%</em></div>`
+    + `<div class="dm-bar" title="${pct}% ${escHtml(m.word)}"><i style="width:${pct}%"></i></div>`
+    + `<div class="dm-note">${escHtml(m.word)}${left ? ` · <b>${fmtN(left)}</b> pending` : ' · all done'}</div>`
+    + `${dashBreakdownHtml(m.breakdown)}</div>`;
 }
 
-setTimeout(revealDemoData, 2000);
+function renderDashboard() {
+  const board = document.getElementById('dashBoard');
+  if (!board) return;
+  board.innerHTML = DASH_SECTIONS.map(s => {
+    const n = s.metrics.length;
+    return `<section class="dp" id="kpi-section-${s.key}" style="--c:${s.color};--n:${n};grid-column:span ${Math.min(n, 4)}">`
+      + `<header class="dp-head"><span class="dp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${DASH_ICONS[s.icon] || ''}</svg></span>`
+      + `<h3>${escHtml(s.name)}</h3></header>`
+      + `<div class="dp-body">${s.metrics.map(dashMetricHtml).join('')}</div></section>`;
+  }).join('') + `<p class="dash-foot">Demo figures — each value is connected to its live source one at a time.</p>`;
+}
+
+renderDashboard();
 
 // ─── INFO RAIL — REAL DATA (Notifications / Stored Line Lists) ──
 // Unlike the demo panels above, these two info-rail cards show genuinely
@@ -1151,3 +1173,190 @@ launchableItems.forEach((item) => {
 
 loadInfoRailNotifications();
 loadInfoRailRecent();
+
+// ─── QUICK LAUNCH (press "/") ─────────────────
+// Open any application by typing part of its name instead of counting
+// sidebar positions: "/" → type "drp" → Enter. With nothing typed the list
+// starts with the apps this device opened most recently (gw-recent-access),
+// numbered, so "/" then "1" reopens the last one. Items are read from the
+// sidebar's own .sys-subitem links and opened by clicking that link, so the
+// port / sign-in handling and Recently Accessed tracking stay exactly as is.
+(function () {
+  const apps = Array.from(document.querySelectorAll('.sys-subitem[href]')).map((a) => {
+    const name = a.textContent.trim();
+    let g = a.previousElementSibling;
+    while (g && !g.classList.contains('sys-group-label')) g = g.previousElementSibling;
+    const group = g ? (g.querySelector('.sgl-text') || g).textContent.trim() : '';
+    const dash = name.indexOf(' - ');
+    const code = dash > 0 ? name.slice(0, dash) : '';
+    const title = dash > 0 ? name.slice(dash + 3) : name;
+    const norm = (s) => s.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const words = norm(title).split(' ').filter(Boolean);
+    return { a, name, code, title, group, nCode: norm(code).replace(/ /g, ''), nName: norm(name),
+             nGroup: norm(group), words, initials: words.map((w) => w[0]).join('') };
+  });
+  if (!apps.length) return;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'ql-overlay';
+  overlay.innerHTML = `
+    <div class="ql-box" role="dialog" aria-label="Quick launch">
+      <div class="ql-input-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" class="ql-input" placeholder="Type an application — e.g. drp, ssms, mrcs, p&amp;id, stress" autocomplete="off" spellcheck="false">
+        <span class="ql-esc">ESC</span>
+      </div>
+      <ul class="ql-list"></ul>
+      <div class="ql-foot"><span><b>↑ ↓</b> move</span><span><b>Enter</b> open</span><span><b>1–9</b> pick (empty box)</span></div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const input = overlay.querySelector('.ql-input');
+  const list = overlay.querySelector('.ql-list');
+  let shown = [];
+  let sel = 0;
+
+  function score(app, q) {
+    if (!q) return 1;
+    const qs = q.replace(/ /g, '');
+    if (app.nCode && app.nCode.startsWith(qs)) return 100;
+    if (app.initials.startsWith(qs) && qs.length > 1) return 85;
+    if (app.words.some((w) => w.startsWith(qs))) return 70;
+    if (app.nName.includes(q)) return 50;
+    if (app.nGroup.split(' ').some((w) => w.startsWith(qs)) || app.nGroup.includes(q)) return 30;
+    return 0;
+  }
+
+  function render() {
+    const q = input.value.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const recent = getRecentAccess().map((r) => r.name);
+    const rank = (app) => { const i = recent.indexOf(app.name); return i < 0 ? 99 : i; };
+    shown = apps.map((app) => ({ app, s: score(app, q), r: rank(app) }))
+      .filter((x) => x.s > 0)
+      .sort((x, y) => (y.s - x.s) || (x.r - y.r))
+      .map((x) => x.app);
+    if (!q) shown.sort((x, y) => rank(x) - rank(y)); // empty box: recent first, then sidebar order
+    sel = Math.min(sel, Math.max(shown.length - 1, 0));
+    list.innerHTML = shown.length ? shown.map((app, i) => `
+      <li class="ql-item${i === sel ? ' active' : ''}" data-i="${i}">
+        ${!q && i < 9 ? `<span class="ql-num">${i + 1}</span>` : ''}
+        ${app.code ? `<span class="ql-code">${escHtml(app.code)}</span>` : ''}
+        <span class="ql-name">${escHtml(app.title)}</span>
+        ${rank(app) < 99 ? '<span class="ql-recent">recent</span>' : ''}
+        <span class="ql-group">${escHtml(app.group)}</span>
+      </li>`).join('') : '<li class="ql-empty">No application matches</li>';
+    const act = list.querySelector('.ql-item.active');
+    if (act) act.scrollIntoView({ block: 'nearest' });
+  }
+
+  function open() {
+    input.value = '';
+    sel = 0;
+    render();
+    overlay.classList.add('open');
+    input.focus();
+  }
+  function close() { overlay.classList.remove('open'); input.blur(); }
+  function launch(i) {
+    const app = shown[i];
+    if (!app) return;
+    close();
+    app.a.click();
+  }
+  window.__openQuickLaunch = open;
+
+  input.addEventListener('input', () => { sel = 0; render(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); render(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); render(); }
+    else if (e.key === 'Enter') { e.preventDefault(); launch(sel); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (!input.value && /^[1-9]$/.test(e.key)) { e.preventDefault(); launch(parseInt(e.key, 10) - 1); }
+  });
+  list.addEventListener('mousemove', (e) => {
+    const li = e.target.closest('.ql-item');
+    if (li && +li.dataset.i !== sel) { sel = +li.dataset.i; render(); }
+  });
+  list.addEventListener('click', (e) => {
+    const li = e.target.closest('.ql-item');
+    if (li) launch(+li.dataset.i);
+  });
+  overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable) return;
+    e.preventDefault();
+    open();
+  });
+
+  const trigger = document.getElementById('quickLaunchHint');
+  if (trigger) trigger.addEventListener('click', open);
+})();
+
+// ─── COLLAPSED SIDEBAR STRIP — group icons open a small app menu ─────
+// When the sidebar is folded to its thin strip, each system group shows only
+// its icon. Clicking one opens a menu beside the strip with that group's apps
+// (the sidebar's own links are clicked, so ports / sign-in / Recently Accessed
+// stay the same). The search icon opens Quick launch.
+(function () {
+  const layout = document.getElementById('layout');
+  const sidebar = document.querySelector('.sidebar');
+  if (!layout || !sidebar) return;
+
+  const fly = document.createElement('div');
+  fly.className = 'sb-flyout';
+  fly.setAttribute('role', 'menu');
+  document.body.appendChild(fly);
+  let openFor = null;
+  let items = [];
+
+  function close() {
+    fly.classList.remove('open');
+    if (openFor) openFor.classList.remove('flyout-open');
+    openFor = null;
+  }
+  function open(label) {
+    items = [];
+    let sib = label.nextElementSibling;
+    while (sib && sib.classList.contains('sys-subitem')) { items.push(sib); sib = sib.nextElementSibling; }
+    fly.innerHTML = `<div class="sb-flyout-title">${escHtml(label.title || label.textContent.trim())}</div>`
+      + items.map((el, i) => el.tagName === 'A'
+        ? `<button type="button" class="sb-flyout-item" role="menuitem" data-i="${i}">${escHtml(el.textContent.trim())}</button>`
+        : `<span class="sb-flyout-item soon" title="Not yet available">${escHtml(el.textContent.trim())}</span>`).join('');
+    fly.classList.add('open');
+    const r = label.getBoundingClientRect();
+    fly.style.left = Math.round(sidebar.getBoundingClientRect().right + 8) + 'px';
+    fly.style.top = Math.round(Math.max(8, Math.min(r.top - 6, window.innerHeight - fly.offsetHeight - 8))) + 'px';
+    if (openFor) openFor.classList.remove('flyout-open');
+    openFor = label;
+    label.classList.add('flyout-open');
+  }
+
+  // capture phase: in the strip a group click opens the menu instead of folding/unfolding the group
+  sidebar.addEventListener('click', (e) => {
+    if (!layout.classList.contains('sidebar-collapsed')) return;
+    const label = e.target.closest('.sys-group-label');
+    if (!label) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (openFor === label) close(); else open(label);
+  }, true);
+
+  fly.addEventListener('click', (e) => {
+    const b = e.target.closest('button.sb-flyout-item');
+    if (!b) return;
+    const a = items[+b.dataset.i];
+    close();
+    if (a) a.click();
+  });
+  document.addEventListener('mousedown', (e) => {
+    if (fly.classList.contains('open') && !fly.contains(e.target) && !e.target.closest('.sys-group-label')) close();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  window.addEventListener('resize', close);
+  new MutationObserver(close).observe(layout, { attributes: true, attributeFilter: ['class'] });
+
+  const search = document.getElementById('sidebarRailSearch');
+  if (search) search.addEventListener('click', () => { if (window.__openQuickLaunch) window.__openQuickLaunch(); });
+})();
