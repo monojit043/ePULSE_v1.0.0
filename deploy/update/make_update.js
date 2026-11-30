@@ -31,6 +31,8 @@ try {
   if (!base) throw new Error(`No base version: give --base <commit the office runs> (no ${lastFile} yet).`);
   const baseShort = git('rev-parse', '--short', base);
   if (baseShort === commit) throw new Error(`Nothing to ship — the office already has ${commit}.`);
+  // dev and office differ only in .env: new code must not name this PC's hosts, drives or databases
+  console.log(require('../dev-name-check')({ root: ROOT, base: baseShort }));
 
   const changes = git('diff', '--name-status', '--no-renames', baseShort, 'HEAD').split('\n').filter(Boolean)
     .map((l) => { const [st, f] = l.split('\t'); return { st: st[0], f }; });
