@@ -10,7 +10,7 @@ function _fmtDate(d) {
 function _fileLink(path, label) {
   if (!path) return '—';
   const url = path.startsWith('/') ? path : `/${path}`;
-  return `<a href="${url}" target="_blank" style="color:#2563eb;font-weight:600;text-decoration:none;">${label || 'Open PDF'}</a>`;
+  return `<a href="${url}" target="_blank" style="color:#005eb8;font-weight:600;text-decoration:none;">${label || 'Open PDF'}</a>`;
 }
 
 async function _loadGADHistory(gadNo, jobNo, unitNo, tbodyId, gadId) {

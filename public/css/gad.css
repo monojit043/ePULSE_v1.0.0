@@ -21,9 +21,15 @@
 .gad-tree-item.open > .gad-tree-children { display: block; }
 
 .gad-tree-area .gad-tree-row { padding-left: 10px; }
+
+/* In the blue sidebar: light text like the gateway's sidebar items */
+.sidebar .gad-tree-row { color: var(--sb-muted, #cfe0f2); }
+.sidebar .gad-tree-row:hover { background: var(--sb-bg-hover, rgba(255,255,255,.12)); color: #fff; }
+.sidebar .gad-tree-icon { opacity: 0.75; }
+.sidebar .gad-tree-area.active > .gad-tree-row { background: var(--sb-bg-active, rgba(255,255,255,.20)); color: #fff; }
 .gad-tree-area.active > .gad-tree-row {
-  background: var(--accent-soft, rgba(37,99,235,.1));
-  color: var(--accent, #2563eb); font-weight: 600;
+  background: var(--accent-soft, rgba(0,94,184,.1));
+  color: var(--accent, #005eb8); font-weight: 600;
 }
 .gad-area-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; opacity: 0.45; }
 .gad-tree-area.active .gad-area-dot { opacity: 1; }
@@ -88,7 +94,7 @@
   padding: 9px 12px; font-size: 13.5px; color: #1e293b; background: #f8fafc;
   outline: none; transition: border-color 0.15s; font-family: inherit;
 }
-.gad-form-input:focus { border-color: #2563eb; background: #fff; }
+.gad-form-input:focus { border-color: #005eb8; background: #fff; }
 .gad-form-input.valid   { border-color: #16a34a; background: #f0fdf4; }
 .gad-form-input.invalid { border-color: #dc2626; background: #fef2f2; }
 
@@ -105,10 +111,10 @@
   border: 2px dashed #cbd5e1; border-radius: 8px; padding: 28px 20px;
   text-align: center; cursor: pointer; background: #f8fafc; transition: all 0.2s;
 }
-.gad-drop-zone:hover, .gad-drop-zone.over { border-color: #2563eb; background: #eff6ff; }
+.gad-drop-zone:hover, .gad-drop-zone.over { border-color: #005eb8; background: #eff6ff; }
 .gad-drop-zone svg { width: 32px; height: 32px; color: #94a3b8; stroke: #94a3b8; margin: 0 auto 8px; display: block; }
 .gad-drop-label { font-size: 13px; color: #64748b; margin: 0; }
-.gad-drop-label b { color: #2563eb; }
+.gad-drop-label b { color: #005eb8; }
 .gad-drop-selected { font-size: 12.5px; color: #16a34a; font-weight: 600; margin-top: 6px; }
 
 .gad-modal-footer {

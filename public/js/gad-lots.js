@@ -129,7 +129,7 @@ async function openGADLotDetail(lotId, jobNo, unitNo, lotNumber, issued) {
       <td>${g.stressCritical === 'Y' ? '<span style="color:#dc2626;font-weight:700;">Y</span>' : 'N'}</td>
       <td>${g.approvedBy || '—'}</td>
       <td>${g.filePath
-        ? `<a href="/${g.filePath}" target="_blank" style="color:#2563eb;font-size:11.5px;">Open PDF</a>`
+        ? `<a href="/${g.filePath}" target="_blank" style="color:#005eb8;font-size:11.5px;">Open PDF</a>`
         : '—'}</td>
     </tr>`).join('');
   } catch(e) {

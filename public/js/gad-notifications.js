@@ -116,7 +116,7 @@ async function loadGADFinalList() {
         <td><input type="checkbox" class="gad-final-cb" data-id="${g.id}" data-job="${g.job_no}" data-unit="${g.unit_no}"
             onchange="syncGADIssueLotBtn()"></td>
         <td>${g.job_no}</td><td>${g.unit_no}</td><td>${g.area_no}</td>
-        <td><a href="/${g.mainFile || ''}" target="_blank" style="color:#2563eb;text-decoration:none;font-weight:600;">${g.gad_no}</a></td>
+        <td><a href="/${g.mainFile || ''}" target="_blank" style="color:#005eb8;text-decoration:none;font-weight:600;">${g.gad_no}</a></td>
         <td>${g.rev_no}</td>
         <td>${lotCell}</td>
       </tr>`;
@@ -199,7 +199,7 @@ async function loadGADCheckerNotif(forceRole) {
         : `<span style="display:inline-flex;gap:4px;">
              <span class="gad-claim-badge selected" data-idx="${i}" data-type="By"
                onclick="selectGADClaimBadge(this)"
-               style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;cursor:pointer;letter-spacing:.3px;background:#2563eb;color:#fff;border:1.5px solid #2563eb;">BY</span>
+               style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;cursor:pointer;letter-spacing:.3px;background:#005eb8;color:#fff;border:1.5px solid #005eb8;">BY</span>
              <span class="gad-claim-badge" data-idx="${i}" data-type="By+Check"
                onclick="selectGADClaimBadge(this)"
                style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;cursor:pointer;letter-spacing:.3px;background:transparent;color:#7c3aed;border:1.5px solid #7c3aed;">BY+CHK</span>
@@ -228,7 +228,7 @@ function selectGADClaimBadge(badge) {
     b.classList.remove('selected');
     if (b.dataset.type === 'By') {
       b.style.background = 'transparent';
-      b.style.color      = '#2563eb';
+      b.style.color      = '#005eb8';
     } else {
       b.style.background = 'transparent';
       b.style.color      = '#7c3aed';
@@ -237,7 +237,7 @@ function selectGADClaimBadge(badge) {
   // Highlight clicked badge
   badge.classList.add('selected');
   badge.style.color = '#fff';
-  badge.style.background = badge.dataset.type === 'By' ? '#2563eb' : '#7c3aed';
+  badge.style.background = badge.dataset.type === 'By' ? '#005eb8' : '#7c3aed';
 }
 
 async function claimGADNotifications() {
@@ -297,7 +297,7 @@ async function loadGADGLTasks() {
       return `<tr>
         <td><input type="checkbox" class="gad-gl-chk" data-idx="${i}"></td>
         <td>${t.job_no}</td><td>${t.unit_no}</td><td>${t.area_no}</td>
-        <td class="clickable-row" onclick="${openFn}(JSON.parse(decodeURIComponent('${safeT}')))" style="cursor:pointer;color:#2563eb;font-weight:600;">${t.gad_no}</td>
+        <td class="clickable-row" onclick="${openFn}(JSON.parse(decodeURIComponent('${safeT}')))" style="cursor:pointer;color:#005eb8;font-weight:600;">${t.gad_no}</td>
         <td>${t.rev_no || 'R0-1'}</td>
         <td><span class="gad-status ${gadStatusClass(t.status)}">${t.status}</span></td>
         <td>${t.uploaded_on ? new Date(t.uploaded_on).toLocaleString() : '—'}</td>

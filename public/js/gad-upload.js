@@ -111,7 +111,7 @@ function renderGADQueue() {
     } else if (item.status === 'invalid') {
       statusHtml = `<span style="color:#dc2626;">${item.message}</span>`;
     } else if (item.status === 'uploading') {
-      statusHtml = `<span style="color:#2563eb;">Uploading…</span>`;
+      statusHtml = `<span style="color:#005eb8;">Uploading…</span>`;
       gadCell    = `<span style="font-family:monospace;">${item.parsed?.gadNo || '—'}</span>`;
       areaCell   = item.parsed?.areaNno || '—';
     } else if (item.status === 'done') {
@@ -161,7 +161,7 @@ async function submitGADUpload() {
 
   let successCount = 0;
   let errorCount   = 0;
-  statusEl.style.color = '#2563eb';
+  statusEl.style.color = '#005eb8';
   statusEl.textContent = `Uploading ${toUpload.length} file${toUpload.length > 1 ? 's' : ''}…`;
 
   for (const item of toUpload) {
